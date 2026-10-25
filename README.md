@@ -22,7 +22,12 @@ npm run build:wasm # rebuild the qiskit / qiskit-aer wheels (rarely needed)
 
 - **Projects:** multiple projects stored in IndexedDB (via Dexie). You can create,
   rename, switch and delete them, and download or open them as `.zip` (see
-  [Project archives](#project-archives)).
+  [Project archives](#project-archives)). Browsers can delete stored data (Safari
+  after 7 days without use), so a **Download .zip** button is always in the top bar
+  (in the More menu on phones), and a status bar notice, the same in every browser,
+  says that QisPlay is a playground and a `.zip` keeps your work. Its dialog also
+  shows the browser's persistent-storage state and an **Ask the browser again**
+  button.
 - **Templates:** start a project from a template, such as a course lab. Templates
   come from a public GitHub repo, with no account or server needed (see
   [Templates](#templates)).
@@ -99,7 +104,7 @@ The site is fully static. In Pages, use these settings:
 - **`public/_headers`:** this is required. It sets `Cross-Origin-Opener-Policy:
   same-origin` and `Cross-Origin-Embedder-Policy: require-corp`, which the Stop button
   needs. It also makes `/assets/*` immutable and always revalidates `sw.js`.
-- **Compiled wheels:** they're committed in `public/wheels/`, because Pages can't run
+- **Committed wheels:** they're committed in `public/wheels/`, because Pages can't run
   `build-wasm/build.sh`.
 - **Copied assets:** `public/pyodide/` and `public/file-icons/` are copied from
   `node_modules` during the build, so they aren't committed.
@@ -203,7 +208,8 @@ not an item inside it), or leave out `placement` for a centered card.
 | Package | Source |
 | --- | --- |
 | numpy, scipy, matplotlib, sympy (+ their deps) | Pyodide distribution (jsDelivr CDN, version-pinned) |
-| rustworkx, dill, stevedore, typing-extensions, python-dateutil, pylatexenc | PyPI via micropip (rustworkx ships an official `pyemscripten_2026_0_wasm32` wheel) |
+| rustworkx, dill, stevedore, pylatexenc, typing-extensions 4.16 | Wheels downloaded once from PyPI and committed in `public/wheels/` (see its README); startup makes no request to PyPI. rustworkx is the official `pyemscripten_2026_0_wasm32` wheel |
+| python-dateutil | Pyodide distribution (a matplotlib dependency) |
 | libopenblas | Pyodide distribution, used as the BLAS/LAPACK library for qiskit-aer |
 | **qiskit 2.5.2, qiskit-aer 0.17.2** | Cross-compiled here from the PyPI sdists plus our patches, served from `public/wheels/` |
 | qiskit-algorithms, qiskit-qasm3-import, qiskit-ibm-runtime, pandas, sympy, qisdebug, black, icecream | Optional: added in the Packages panel, then installed in the background after startup (pandas and sympy from Pyodide, the rest from PyPI). A run that imports one that isn't added prints a hint. pydantic comes from PyPI (≥2.13, which qiskit-ibm-runtime needs) rather than Pyodide's 2.12 |
@@ -277,10 +283,61 @@ src/components/                explorer, tabs, editor, console, palette, dialogs
 public/sw.js                   service worker that finishes saves after the tab closes
 public/_headers                Cloudflare Pages headers (COOP/COEP, caching)
 vite-seo.ts                    SEO plugin: meta tags, JSON-LD, sitemap, robots, GA4
-public/wheels/                 compiled qiskit + qiskit-aer wheels and manifest.json
+public/wheels/                 committed wheels (qiskit, qiskit-aer and the PyPI ones) and manifest.json
 build-wasm/                    build.sh + patches for those wheels
 scripts/                       copy Pyodide runtime and Material icons into public/
 ```
+
+## Local Interface & Invariants
+
+Source files directly in the repository root:
+
+- **`vite.config.ts`:** Vite config. Sets the COOP/COEP headers for dev and preview
+  (the deployed equivalent is `public/_headers`) and registers the SEO plugin.
+- **`vite-seo.ts`:** Vite plugin that injects meta tags, JSON-LD and GA4 into
+  `index.html` and emits `sitemap.xml` and `robots.txt`. Reads `SITE_URL` and
+  `VITE_GA_ID`; its copy comes from `src/app/brand.ts`.
+- **Invariant:** `index.html` keeps the `%APP_TITLE%` / `%APP_DESCRIPTION%` placeholders
+  the plugin fills in.
+
+## Subdirectories & System Boundaries
+
+- **src:** [./src/README.md](./src/README.md) - the React app: shell and commands (`App.tsx`), entry point, examples.
+  - **src/app:** [./src/app/README.md](./src/app/README.md) - brand, settings, color mode, shortcuts, editor themes and extensions.
+  - **src/components:** [./src/components/README.md](./src/components/README.md) - UI components: editor, terminals, explorer, palette, dialogs, walkthrough.
+  - **src/python:** [./src/python/README.md](./src/python/README.md) - Python runtime worker, runner, webview stand-in, message protocol, `usePython`.
+  - **src/templates:** [./src/templates/README.md](./src/templates/README.md) - template catalog client (jsDelivr).
+  - **src/workspace:** [./src/workspace/README.md](./src/workspace/README.md) - IndexedDB projects and files, zip archives, save on close.
+- **public:** [./public/README.md](./public/README.md) - static assets, service worker, Cloudflare headers.
+  - **public/wheels:** [./public/wheels/README.md](./public/wheels/README.md) - committed qiskit and qiskit-aer wheels.
+- **build-wasm:** [./build-wasm/README.md](./build-wasm/README.md) - cross-compiles those wheels from PyPI sdists plus patches.
+- **scripts:** [./scripts/README.md](./scripts/README.md) - build hooks that stage the Python runtime and file icons into `public/`.
+
+## Global Invariants
+
+- Everything is client-side; there is no backend and no git integration.
+- COOP/COEP stay enabled (`vite.config.ts`, `public/_headers`); anything loaded
+  cross-origin must be CORS/CORP enabled.
+- The Pyodide version is pinned together in `package.json`, `PACKAGE_CDN` in
+  `src/python/pyodide.worker.ts` and `build-wasm/build.sh`.
+- `src/python/protocol.ts` is the single contract between the UI and the worker.
+- The IndexedDB name and store layout in `src/workspace/db.ts` must match `public/sw.js`.
+- User-facing text says "Python" only; the product name is QisPlay and the footer
+  attribution stays.
+
+## Global Side Effects
+
+- The browser stores projects in IndexedDB and settings in localStorage.
+- The app fetches packages from jsDelivr and PyPI and templates from jsDelivr.
+- `npm install`, `dev` and `build` copy files into the gitignored `public/pyodide/` and `public/file-icons/`.
+- `npm run build:wasm` downloads toolchains and sdists and rewrites the wheels in `public/wheels/`.
+
+## System Verification
+
+There is no unit test suite.
+
+- Run: `npx tsc -b` (typecheck) and `npm run lint` (about 6 known benign warnings).
+- Behavior is checked in headless Chromium with playwright-core (see `CLAUDE.md`).
 
 ## Credits
 

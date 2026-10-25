@@ -5,9 +5,9 @@
   "type": "module",
   "scripts": {
     "postinstall": "node scripts/copy-pyodide.mjs && node scripts/copy-file-icons.mjs",
-    "predev": "node scripts/copy-pyodide.mjs && node scripts/copy-file-icons.mjs",
+    "predev": "node scripts/copy-pyodide.mjs && node scripts/copy-file-icons.mjs && node scripts/check-wheels.mjs",
     "dev": "vite",
-    "prebuild": "node scripts/copy-pyodide.mjs && node scripts/copy-file-icons.mjs",
+    "prebuild": "node scripts/copy-pyodide.mjs && node scripts/copy-file-icons.mjs && node scripts/check-wheels.mjs",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",

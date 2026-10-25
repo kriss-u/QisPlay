@@ -55,12 +55,12 @@ const COPY_KEY = formatKeys({ mac: "Alt", other: "Ctrl" });
 export const STEPS: Step[] = [
   {
     id: "project",
-    since: 2,
+    since: 6,
     title: "Projects",
     icon: LuFolderKanban,
     description:
-      "Switch between projects, create or rename them, start one from a template such as a course lab, and download or open a project as a .zip file.",
-    news: "New project from template… starts a project from a ready-made template, like the Intro to Quantum Computing labs.",
+      "Switch between projects, create or rename them, start one from a template such as a course lab, and open a project from a .zip file. Projects live only in this browser, so use Download .zip in the top bar to keep a copy.",
+    news: "Download .zip is now in the top bar. Projects live only in this browser, so download a copy to keep your work.",
     placement: "bottom-start",
   },
   {

@@ -47,6 +47,7 @@ import { FileExplorer, type Creating } from "./components/FileExplorer";
 import { Logo } from "./components/Logo";
 import { OutputTerminal, type OutputTerminalHandle } from "./components/OutputTerminal";
 import { ProjectMenu } from "./components/ProjectMenu";
+import { StorageNotice } from "./components/StorageNotice";
 import { PyWindowDialog } from "./components/PyWindowDialog";
 import { SettingsDialog } from "./components/SettingsDialog";
 import { ShortcutsDialog } from "./components/ShortcutsDialog";
@@ -622,6 +623,18 @@ export default function App() {
           </Text>
         </HStack>
         <ProjectMenu ws={ws} onTemplates={() => openGallery()} />
+        {/* On phones the header has no room for it: it is in the More menu there. */}
+        <Button
+          size="sm"
+          variant="outline"
+          hideBelow="md"
+          onClick={() => void exportProject(ws)}
+          disabled={!ws.project}
+          title="Download project as .zip"
+          aria-label="Download project as .zip"
+        >
+          <LuDownload /> Download .zip
+        </Button>
         {ws.project && templateUpdate && templates.catalog && (
           <TemplateUpdateNotice
             project={ws.project}
@@ -685,6 +698,7 @@ export default function App() {
             else if (value === "settings") setShowSettings(true);
             else if (value === "format") void formatActive();
             else if (value === "walkthrough") walkthrough.current?.start();
+            else if (value === "download") void exportProject(ws);
           }}
         >
           <Menu.Trigger asChild>
@@ -721,6 +735,9 @@ export default function App() {
                     <LuWandSparkles /> Format document
                   </Menu.Item>
                 )}
+                <Menu.Item value="download" disabled={!ws.project}>
+                  <LuDownload /> Download project as .zip
+                </Menu.Item>
                 <Menu.Item value="packages" disabled={py.state === "loading"}>
                   <LuPackage /> Installed packages
                 </Menu.Item>
@@ -902,7 +919,8 @@ export default function App() {
           {py.packages.python ? `Python ${py.packages.python}` : py.status}
           {ws.project ? ` · ${ws.project.name}` : ""}
         </Text>
-        <Text ms="auto" flexShrink={0}>
+        <StorageNotice ws={ws} />
+        <Text flexShrink={0}>
           Made with{" "}
           <Box as="span" role="img" aria-label="love">
             ❤️

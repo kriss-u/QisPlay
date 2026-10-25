@@ -69,9 +69,14 @@ cp dist/qiskit-*.whl dist/qiskit_aer-*.whl ../public/wheels/
 (
   cd ../public/wheels
   python3 -I - <<'EOF'
-import glob, json
-wheels = sorted(glob.glob("qiskit-*.whl")) + sorted(glob.glob("qiskit_aer-*.whl"))
-json.dump({"wheels": wheels}, open("manifest.json", "w"), indent=2)
+import glob, hashlib, json
+# Keep the other committed wheels (rustworkx, dill, ...); only the qiskit ones are rebuilt here.
+old = json.load(open("manifest.json"))["wheels"]
+kept = [w for w in old if not w.startswith(("qiskit-", "qiskit_aer-"))]
+wheels = kept + sorted(glob.glob("qiskit-*.whl")) + sorted(glob.glob("qiskit_aer-*.whl"))
+# scripts/check-wheels.mjs verifies these hashes before dev and build.
+sha256 = {w: hashlib.sha256(open(w, "rb").read()).hexdigest() for w in wheels}
+json.dump({"wheels": wheels, "sha256": sha256}, open("manifest.json", "w"), indent=2)
 print("manifest:", wheels)
 EOF
 )

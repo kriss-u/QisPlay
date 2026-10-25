@@ -31,16 +31,10 @@ const PYODIDE_PACKAGES = [
   "libopenblas",
   "jedi",
 ];
-// Pulled from PyPI by micropip (pure Python, or official wasm wheels).
-const PYPI_PACKAGES = [
-  "rustworkx",
-  "dill",
-  "stevedore",
-  "typing-extensions>=4.16", // PyPI's pydantic needs newer than Pyodide's 4.15
-  "python-dateutil",
-  "pylatexenc", // qiskit's matplotlib circuit drawer
-];
-// Not on PyPI as wasm wheels; provided via public/wheels once compiled.
+// Qiskit and Aer have no PyPI wasm wheels, so they are cross-compiled into public/wheels.
+// Everything else the core needs from PyPI (rustworkx, dill, stevedore, pylatexenc and
+// typing-extensions 4.16, which pydantic needs and micropip can't upgrade to once Pyodide's
+// 4.15 is loaded) is committed there too, so startup makes no request to PyPI.
 const LOCAL_PACKAGES = ["qiskit", "qiskit_aer"];
 
 // What the Packages panel lists as included. Their dependencies stay out of it.
@@ -118,14 +112,49 @@ function streamTo(type: "stdout" | "stderr") {
   };
 }
 
+/** The wheels to install, from wheels/manifest.json. Throws when it can't be read or lists none. */
 async function localWheels(): Promise<string[]> {
-  try {
-    const res = await fetch(`${BASE}wheels/manifest.json`, { cache: "no-cache" });
-    if (!res.ok) return [];
-    const { wheels } = (await res.json()) as { wheels?: string[] };
-    return (wheels ?? []).map((w) => new URL(`${BASE}wheels/${w}`, ctx.location.href).href);
-  } catch {
-    return [];
+  const res = await fetch(`${BASE}wheels/manifest.json`, { cache: "no-cache" });
+  if (!res.ok) throw new Error(`wheels/manifest.json (HTTP ${res.status})`);
+  const { wheels } = (await res.json()) as { wheels?: string[] };
+  if (!wheels?.length) throw new Error("wheels/manifest.json lists no wheels");
+  return wheels.map((w) => new URL(`${BASE}wheels/${w}`, ctx.location.href).href);
+}
+
+/** Fails with the file's name when a wheel can't be fetched: micropip alone reports a bad zip. */
+async function checkWheels(urls: string[]) {
+  await Promise.all(
+    urls.map(async (url) => {
+      try {
+        const res = await fetch(url, { method: "HEAD" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      } catch (err) {
+        const why = err instanceof Error ? err.message : String(err);
+        throw new Error(`${url.split("/").pop()} (${why})`);
+      }
+    }),
+  );
+}
+
+const RETRY_WAITS_MS = [1000, 3000];
+
+/**
+ * Runs a download step, trying again after a short wait when it fails (a flaky
+ * network). A final failure says what was being loaded and why it failed, and
+ * reaches the user through the usual "Failed to start Python" path.
+ */
+async function withRetry<T>(what: string, step: (retry: boolean) => Promise<T>): Promise<T> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await step(attempt > 0);
+    } catch (err) {
+      if (attempt >= RETRY_WAITS_MS.length) {
+        const cause = (err instanceof Error ? err.message : String(err)).trim().split("\n").pop();
+        throw new Error(`Couldn't load ${what}: ${cause}. Check your connection and reload.`);
+      }
+      status("A download failed. Trying again…");
+      await new Promise((resolve) => setTimeout(resolve, RETRY_WAITS_MS[attempt]));
+    }
   }
 }
 
@@ -146,17 +175,18 @@ async function init(buffer?: SharedArrayBuffer) {
   }
 
   status("Loading scientific packages…");
-  await py.loadPackage(PYODIDE_PACKAGES, { messageCallback: () => {} });
+  await withRetry("Python's scientific packages", () =>
+    py!.loadPackage(PYODIDE_PACKAGES, { messageCallback: () => {} }),
+  );
 
   const micropip = py.pyimport("micropip");
-  status("Loading more packages…");
-  await micropip.install(PYPI_PACKAGES);
-
-  const wheels = await localWheels();
-  if (wheels.length) {
-    status("Loading Qiskit…");
-    await micropip.install(wheels);
-  }
+  status("Loading Qiskit…");
+  // A retry reinstalls, because a failed attempt may have installed some of the wheels.
+  await withRetry("Qiskit and its packages", async (retry) => {
+    const wheels = await localWheels();
+    await checkWheels(wheels);
+    await micropip.install.callKwargs(wheels, { reinstall: retry });
+  });
   micropip.destroy();
 
   py.setStdout(streamTo("stdout"));
