@@ -18,7 +18,7 @@ const ctx = self as unknown as {
 const BASE = import.meta.env.BASE_URL;
 const PYODIDE_URL = `${BASE}pyodide/`;
 // Must match the installed `pyodide` npm version so the wheel ABI lines up.
-const PACKAGE_CDN = "https://cdn.jsdelivr.net/pyodide/v314.0.7/full/";
+const PACKAGE_CDN = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/";
 
 // Shipped in the Pyodide distribution. libopenblas is the BLAS/LAPACK that the
 // qiskit-aer wheel is dynamically linked against.
@@ -50,8 +50,19 @@ const REPORTED = ["numpy", "scipy", "matplotlib", ...LOCAL_PACKAGES];
  * quietly; list any that its PyPI install would otherwise pull from Pyodide.
  * `nodeps`: install from PyPI without its declared dependencies. `pypi`:
  * requirements to install from PyPI (with their dependencies) alongside it.
+ * `pin`: the requirement to install it by, when it must be one version.
+ * `constraints`: version limits for its dependencies (micropip's constraints).
  */
-type Optional = { name: string; uses: RegExp; pyodide?: boolean; needs?: string[]; nodeps?: boolean; pypi?: string[] };
+type Optional = {
+  name: string;
+  uses: RegExp;
+  pyodide?: boolean;
+  needs?: string[];
+  nodeps?: boolean;
+  pypi?: string[];
+  pin?: string;
+  constraints?: string[];
+};
 const OPTIONAL: Optional[] = [
   { name: "sympy", uses: /\bsympy\b/, pyodide: true },
   { name: "qiskit-algorithms", uses: /\bqiskit_algorithms\b/ }, // VQE, QAOA, Grover, optimizers
@@ -64,16 +75,24 @@ const OPTIONAL: Optional[] = [
     name: "qiskit-ibm-runtime",
     uses: /\bqiskit_ibm_runtime\b/,
     needs: ["requests", "cryptography", "orjson", "annotated-types"],
+    // ibm-cloud-sdk-core 3.28.1+ needs python-dateutil 3, but matplotlib has
+    // already loaded Pyodide's 2.9, which micropip can't replace. Its users
+    // here (ibm-platform-services 0.77.2+) are held back until Pyodide ships 3.
+    constraints: ["ibm-cloud-sdk-core<3.28.1", "ibm-platform-services<0.77.2"],
   },
-  // Its terminal viewer (textual, typer) can't run here; timelines, summary()
-  // export() and diff() only need pydantic, and rich prints the CLI frames.
-  // pydantic comes from PyPI: qiskit-ibm-runtime rejects Pyodide's 2.12.
+  // qisdebug.start() / end() record a run and print its findings; with
+  // view="gui" its window opens in a dialog (pygments colours its source pane).
+  // It would analyse and show runs in child processes, so _patch_qisdebug in
+  // bootstrap.py does both here. That patches its internals, hence the pin.
+  // The terminal view (textual) can't run here. pydantic comes from PyPI:
+  // qiskit-ibm-runtime rejects Pyodide's 2.12.
   {
     name: "qisdebug",
     uses: /\bqisdebug\b/,
-    needs: ["rich", "annotated-types"],
+    needs: ["rich", "pygments", "annotated-types"],
     nodeps: true,
     pypi: ["pydantic>=2.13"],
+    pin: "qisdebug==1.1.1",
   },
   // The formatter, not something project code imports.
   { name: "black", uses: /(?!)/ },
@@ -246,8 +265,13 @@ async function install(names: string[]) {
   const spec = (n: string) => OPTIONAL.find((p) => p.name === n);
   const fromPyodide = names.filter((n) => spec(n)?.pyodide);
   const fromPypi = names.filter((n) => !fromPyodide.includes(n));
-  const withDeps = [...fromPypi.filter((n) => !spec(n)?.nodeps), ...names.flatMap((n) => spec(n)?.pypi ?? [])];
-  const noDeps = fromPypi.filter((n) => spec(n)?.nodeps);
+  const req = (n: string) => spec(n)?.pin ?? n;
+  const withDeps = [
+    ...fromPypi.filter((n) => !spec(n)?.nodeps).map(req),
+    ...names.flatMap((n) => spec(n)?.pypi ?? []),
+  ];
+  const noDeps = fromPypi.filter((n) => spec(n)?.nodeps).map(req);
+  const constraints = names.flatMap((n) => spec(n)?.constraints ?? []);
   const runtime = [...fromPyodide, ...names.flatMap((n) => spec(n)?.needs ?? [])];
   const quiet = { messageCallback: () => {}, errorCallback: () => {} };
   installing++;
@@ -256,7 +280,7 @@ async function install(names: string[]) {
     if (fromPypi.length) {
       const micropip = py!.pyimport("micropip");
       try {
-        if (withDeps.length) await micropip.install.callKwargs(withDeps, { verbose: false });
+        if (withDeps.length) await micropip.install.callKwargs(withDeps, { verbose: false, constraints });
         if (noDeps.length) await micropip.install.callKwargs(noDeps, { deps: false, verbose: false });
       } finally {
         micropip.destroy();
@@ -270,6 +294,7 @@ async function install(names: string[]) {
   if (failed.length) throw new Error(`not available: ${failed.join(", ")}`);
   names.forEach((n) => installed.add(n));
   if (names.includes("qiskit-ibm-runtime")) runner?._patch_ibm_runtime();
+  if (names.includes("qisdebug")) runner?._patch_qisdebug();
   runner?._invalidate_index(); // so auto-import offers their names
   post({ type: "installed", packages: found as Record<string, string> });
 }

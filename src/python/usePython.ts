@@ -20,7 +20,7 @@ export interface RunResult {
 
 type Completeness = "complete" | "incomplete" | "invalid";
 
-/** A page a script opened with pywebview's API (e.g. qisdebug's `debug.show()`). */
+/** A page a script opened with pywebview's API (e.g. qisdebug's window). */
 export type PyWindow = Omit<Extract<FromWorker, { type: "window-open" }>, "type">;
 
 const SIGINT = 2;

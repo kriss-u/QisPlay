@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# Cross-compiles qiskit and qiskit-aer to WebAssembly wheels for Pyodide 314.0.7
+# Cross-compiles qiskit and qiskit-aer to WebAssembly wheels for Pyodide 314.0.8
 # and copies them into ../public/wheels. Re-runnable; work files stay in this folder.
 #
 # Requirements: a host Python 3.14 (must match Pyodide's), rustup, cmake, git, curl.
 set -euo pipefail
 cd "$(dirname "$0")"
 
-PYODIDE_VERSION=314.0.7
-QISKIT_VERSION=2.5.2
-AER_VERSION=0.17.2
+PYODIDE_VERSION=314.0.8
+QISKIT_VERSION=2.6.2
+AER_VERSION=0.18.4
 OPENBLAS_ZIP=libopenblas-0.3.31.zip
 OPENBLAS_SHA256=5749b13537da6f03343c34269eb3e922349910883bf90895df0533ab95de9d96
 
@@ -65,7 +65,10 @@ cp -r deps/include deps/lib "src/$AER_DIR/wasm-deps/"
 (cd "src/$AER_DIR" && pyodide build -o ../../dist .)
 
 # --- install into the app ----------------------------------------------------
-cp dist/qiskit-*.whl dist/qiskit_aer-*.whl ../public/wheels/
+# Only this build's versions: dist/ keeps wheels from earlier builds, and the
+# app's older qiskit wheels are replaced, not kept beside the new ones.
+rm -f ../public/wheels/qiskit-*.whl ../public/wheels/qiskit_aer-*.whl
+cp "dist/qiskit-$QISKIT_VERSION-"*.whl "dist/qiskit_aer-$AER_VERSION-"*.whl ../public/wheels/
 (
   cd ../public/wheels
   python3 -I - <<'EOF'

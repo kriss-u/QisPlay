@@ -20,6 +20,8 @@ import {
 } from "@chakra-ui/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  LuBug,
+  LuChevronDown,
   LuDownload,
   LuCircleHelp,
   LuEllipsisVertical,
@@ -57,6 +59,7 @@ import { useFileActions } from "./components/useFileActions";
 import { EXAMPLES } from "./examples";
 import { ENVIRONMENT_FILES, environmentYaml, requirementsTxt, type EnvironmentFile } from "./python/environment";
 import { BLACK, OPTIONAL_PACKAGES } from "./python/optionalPackages";
+import { DEBUG_ACTIONS, debugCommand, QISDEBUG, type DebugAction } from "./python/qisdebugActions";
 import type { ProjectFiles } from "./python/protocol";
 import { usePython, type OutputSink, type RunResult } from "./python/usePython";
 import { isPython } from "./workspace/paths";
@@ -211,6 +214,9 @@ export default function App() {
 
   // Everything about formatting shows only while the Black package is added.
   const canFormat = settings.extraPackages.includes(BLACK);
+  // The Debug menu shows once qisdebug is added, and works once it has installed.
+  const canDebug = settings.extraPackages.includes(QISDEBUG);
+  const debugInstalled = py.tools[QISDEBUG]?.state === "installed";
 
   /**
    * Formats the open Python file with Black. `auto` is a save or run that asked
@@ -333,6 +339,21 @@ export default function App() {
     [py.state, showPanel],
   );
 
+  /** Runs a Debug menu action: its `qisdebug` command line, in the console. */
+  const runDebug = useCallback(
+    async (action: DebugAction) => {
+      if (py.state !== "ready" || !debugInstalled) return;
+      if (action.needsEntry && !entry) {
+        toaster.create({ type: "info", title: "Open a .py file to debug it" });
+        return;
+      }
+      if (action.needsEntry && settings.formatOnRun) await formatActive(true);
+      await ws.flush();
+      sendToConsole(debugCommand(action, entry ?? ""));
+    },
+    [py.state, debugInstalled, entry, settings.formatOnRun, formatActive, ws, sendToConsole],
+  );
+
   /** Clears whichever panel tab is showing. */
   const clearPanel = () => {
     if (panelTab === "console") console_.current?.clear();
@@ -403,6 +424,12 @@ export default function App() {
       enabled: canFormat && entry !== null,
       run: () => void formatActive(),
     },
+    ...DEBUG_ACTIONS.map((action) => ({
+      id: action.id,
+      title: `QisDebug: ${action.title}`,
+      enabled: canDebug && debugInstalled && py.state === "ready" && (!action.needsEntry || entry !== null),
+      run: () => void runDebug(action),
+    })),
     { id: "quick-open", title: "Go to file…", keys: "Mod+p", run: () => setPalette("files") },
     {
       id: "palette",
@@ -673,6 +700,52 @@ export default function App() {
               Stop
             </Box>
           </Button>
+          {canDebug && (
+            <Menu.Root
+              positioning={{ placement: "bottom-start" }}
+              onSelect={({ value }) => {
+                const action = DEBUG_ACTIONS.find((a) => a.id === value);
+                if (action) void runDebug(action);
+              }}
+            >
+              <Menu.Trigger asChild>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={py.state !== "ready" || !debugInstalled}
+                  title={debugInstalled ? "Debug with QisDebug" : "QisDebug is still installing"}
+                  aria-label="Debug with QisDebug"
+                  data-tour="qisdebug"
+                >
+                  <LuBug />
+                  <Box as="span" hideBelow="md">
+                    Debug
+                  </Box>
+                  <LuChevronDown />
+                </Button>
+              </Menu.Trigger>
+              <Portal>
+                <Menu.Positioner>
+                  <Menu.Content minW="17rem">
+                    <Menu.ItemGroup>
+                      <Menu.ItemGroupLabel>Runs in the console</Menu.ItemGroupLabel>
+                      {DEBUG_ACTIONS.map((action) => (
+                        <Menu.Item key={action.id} value={action.id} disabled={action.needsEntry && !entry}>
+                          <action.icon />
+                          <Box>
+                            <Text>{action.title}</Text>
+                            <Code size="sm" variant="plain" color="fg.muted" px="0">
+                              {debugCommand(action, entry ?? "<file>.py")}
+                            </Code>
+                          </Box>
+                        </Menu.Item>
+                      ))}
+                    </Menu.ItemGroup>
+                  </Menu.Content>
+                </Menu.Positioner>
+              </Portal>
+            </Menu.Root>
+          )}
         </HStack>
         {canFormat && (
           <HStack gap="2" hideBelow="md">

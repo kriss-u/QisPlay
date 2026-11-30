@@ -1,7 +1,8 @@
-Build qiskit-aer 0.17.2 for WebAssembly (Pyodide 314, wasm32-unknown-emscripten).
+Build qiskit-aer 0.18.4 for WebAssembly (Pyodide 314, wasm32-unknown-emscripten).
 
-- CMake: no AVX2 flags from the host CPU; no conan; header-only nlohmann_json and
-  spdlog plus Pyodide's libopenblas are provided in wasm-deps/ by build.sh.
+- CMake: no conan; header-only nlohmann_json and spdlog plus Pyodide's
+  libopenblas are provided in wasm-deps/ by build.sh. (0.18 picks SIMD flags by the
+  target processor, which Emscripten reports as x86, so no AVX2 guard is needed.)
 - wasm-deps/include/omp.h: single-threaded OpenMP runtime stub (no OpenMP in
   Emscripten; some headers call omp_* without #ifdef _OPENMP).
 - BLAS/LAPACK prototypes return int on emscripten to match Pyodide's f2c-style
@@ -42,15 +43,6 @@ Build qiskit-aer 0.17.2 for WebAssembly (Pyodide 314, wasm32-unknown-emscripten)
  	find_BLAS_in_specific_path(${AER_BLAS_LIB_PATH})
  else()
  	if(APPLE)
-@@ -261,7 +263,7 @@
- 
- message(STATUS "BLAS library found: ${BLAS_LIBRARIES}")
- 
--if(CMAKE_HOST_SYSTEM_PROCESSOR STREQUAL "x86_64" OR CMAKE_HOST_SYSTEM_PROCESSOR STREQUAL "AMD64" OR CMAKE_HOST_SYSTEM_PROCESSOR STREQUAL "amd64")
-+if(NOT EMSCRIPTEN AND (CMAKE_HOST_SYSTEM_PROCESSOR STREQUAL "x86_64" OR CMAKE_HOST_SYSTEM_PROCESSOR STREQUAL "AMD64" OR CMAKE_HOST_SYSTEM_PROCESSOR STREQUAL "amd64"))
-     if(APPLE OR UNIX)
-         if (NOT CMAKE_OSX_ARCHITECTURES STREQUAL "arm64")
-             set(SIMD_FLAGS_LIST "-mfma;-mavx2")
 --- a/pyproject.toml
 +++ b/pyproject.toml
 @@ -1,7 +1,6 @@
@@ -63,7 +55,7 @@ Build qiskit-aer 0.17.2 for WebAssembly (Pyodide 314, wasm32-unknown-emscripten)
    "ninja",
 --- a/qiskit_aer/backends/backend_utils.py
 +++ b/qiskit_aer/backends/backend_utils.py
-@@ -19,7 +19,10 @@
+@@ -20,7 +20,10 @@
  
  from types import SimpleNamespace
  
@@ -75,7 +67,7 @@ Build qiskit-aer 0.17.2 for WebAssembly (Pyodide 314, wasm32-unknown-emscripten)
  from qiskit.circuit import QuantumCircuit
  from qiskit.result import ProbDistribution
  from qiskit.quantum_info import Clifford
-@@ -30,7 +33,8 @@
+@@ -31,7 +34,8 @@
  from .controller_wrappers import aer_initialize_libraries
  
  # Available system memory
@@ -85,22 +77,11 @@ Build qiskit-aer 0.17.2 for WebAssembly (Pyodide 314, wasm32-unknown-emscripten)
  
  # Max number of qubits for complex double statevector
  # given available system memory
---- a/qiskit_aer/backends/wrappers/CMakeLists.txt
-+++ b/qiskit_aer/backends/wrappers/CMakeLists.txt
-@@ -12,7 +12,7 @@
- 	${THRUST_DEPENDANT_LIBS}
- 	${MPI_DEPENDANT_LIBS})
- 
--if(CMAKE_HOST_SYSTEM_PROCESSOR STREQUAL "x86_64" OR CMAKE_HOST_SYSTEM_PROCESSOR STREQUAL "AMD64" OR CMAKE_HOST_SYSTEM_PROCESSOR STREQUAL "amd64")
-+if(NOT EMSCRIPTEN AND (CMAKE_HOST_SYSTEM_PROCESSOR STREQUAL "x86_64" OR CMAKE_HOST_SYSTEM_PROCESSOR STREQUAL "AMD64" OR CMAKE_HOST_SYSTEM_PROCESSOR STREQUAL "amd64"))
-     if (NOT CMAKE_OSX_ARCHITECTURES STREQUAL "arm64")
-       # We build SIMD filed separately, because they will be reached only if the
-       # machine running the code has SIMD support
 --- a/qiskit_aer/jobs/utils.py
 +++ b/qiskit_aer/jobs/utils.py
-@@ -12,11 +12,32 @@
+@@ -14,11 +14,32 @@
  
- """Utility functions for Aer job management."""
+ import os
  from functools import singledispatch, update_wrapper, wraps
 -from concurrent.futures import ThreadPoolExecutor
 +import sys
@@ -132,11 +113,11 @@ Build qiskit-aer 0.17.2 for WebAssembly (Pyodide 314, wasm32-unknown-emscripten)
 +    DEFAULT_EXECUTOR = ThreadPoolExecutor(max_workers=1)
  
  
- def requires_submit(func):
+ def _reset_executor_in_child():
 --- a/setup.py
 +++ b/setup.py
-@@ -23,7 +23,6 @@
-     "qiskit>=1.1.0",
+@@ -24,7 +24,6 @@
+     "qiskit>=1.1.0,<3",
      "numpy>=1.16.3",
      "scipy>=1.0",
 -    "psutil>=5",
@@ -261,6 +242,22 @@ Build qiskit-aer 0.17.2 for WebAssembly (Pyodide 314, wasm32-unknown-emscripten)
               std::complex<double> *a, int *lda, double *vl, double *vu, int *il,
               int *iu, double *abstol, int *m, double *w,
               std::complex<double> *z, int *ldz, std::complex<double> *work,
+@@ -119,13 +129,13 @@
+ 
+ // Computes all eigenvalues and, optionally, eigenvectors
+ // of a Single-Precison Complex Hermitian matrix A (divide and conquer)
+-void cheevd_(char *jobz, char *uplo, int *n, std::complex<float> *a, int *lda,
++AER_F77_RET cheevd_(char *jobz, char *uplo, int *n, std::complex<float> *a, int *lda,
+              float *w, std::complex<float> *work, int *lwork, float *rwork,
+              int *lrwork, int *iwork, int *liwork, int *info);
+ 
+ // Computes all eigenvalues and, optionally, eigenvectors
+ // of a Double-Precison Complex Hermitian matrix A (divide and conquer)
+-void zheevd_(char *jobz, char *uplo, int *n, std::complex<double> *a, int *lda,
++AER_F77_RET zheevd_(char *jobz, char *uplo, int *n, std::complex<double> *a, int *lda,
+              double *w, std::complex<double> *work, int *lwork, double *rwork,
+              int *lrwork, int *iwork, int *liwork, int *info);
+ 
 --- a/src/framework/lapack_protos.hpp
 +++ b/src/framework/lapack_protos.hpp
 @@ -8,13 +8,23 @@
@@ -312,7 +309,7 @@ Build qiskit-aer 0.17.2 for WebAssembly (Pyodide 314, wasm32-unknown-emscripten)
    size_t pages = (size_t)sysconf(_SC_PHYS_PAGES);
    size_t page_size = (size_t)sysconf(_SC_PAGE_SIZE);
    total_physical_memory = pages * page_size;
---- /dev/null
+--- a/wasm-deps/include/omp.h
 +++ b/wasm-deps/include/omp.h
 @@ -0,0 +1,28 @@
 +/* Single-threaded OpenMP runtime stub for WebAssembly builds of qiskit-aer.

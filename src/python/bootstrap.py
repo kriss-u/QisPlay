@@ -39,13 +39,14 @@ def _set_figure_sink(fn):
 
 import builtins
 import linecache
+import re
 import sys
 import traceback
 
 
 def _no_input(prompt=""):
     # EOFError, like Python with no stdin attached, so libraries that read input
-    # in a loop (e.g. qisdebug's show()) stop cleanly instead of crashing.
+    # in a loop stop cleanly instead of crashing.
     raise EOFError(
         "input() is not available: this runner executes scripts, it is not an interactive shell"
     )
@@ -156,8 +157,12 @@ def _hint(e):
     return ""
 
 
-def _execute(code_obj_fn, entry_dir, files, dirs):
-    """Shared plumbing for scripts and console input: sync files, run, collect changes."""
+def _execute(code_obj_fn, entry_dir, files, dirs, at_exit=None):
+    """Shared plumbing for scripts and console input: sync files, run, collect changes.
+
+    `at_exit(error)` runs after the code (and its traceback), as atexit handlers
+    do when a Python process ends; `error` is the exception it ended with.
+    """
     _sync_project(files, dirs)
     saved_path = list(sys.path)
     sys.path[:0] = [entry_dir, PROJECT_DIR]
@@ -165,13 +170,22 @@ def _execute(code_obj_fn, entry_dir, files, dirs):
     linecache.checkcache()
     before = _snapshot()
     ok = True
+    error = None
     try:
-        code_obj_fn()
-    except SystemExit as e:
-        ok = e.code in (None, 0)
-    except BaseException as e:
-        ok = False
-        sys.stderr.write(_format_exception(e))
+        try:
+            code_obj_fn()
+        except SystemExit as e:
+            ok = e.code in (None, 0)
+        except BaseException as e:
+            ok = False
+            error = e
+            sys.stderr.write(_format_exception(e))
+        if at_exit is not None:
+            try:
+                at_exit(error)
+            except BaseException as e:
+                ok = False
+                sys.stderr.write(_format_exception(e))
     finally:
         sys.stdout.flush()
         sys.stderr.flush()
@@ -188,9 +202,29 @@ def _run(entry, files, dirs):
         with open(entry_path, encoding="utf-8") as f:
             code = f.read()
         ns = {"__name__": "__main__", "__file__": entry_path, "__builtins__": builtins}
+        sys.argv = [entry]  # as `python <entry>` sets it
         exec(compile(code, entry_path, "exec"), ns)
 
-    return _execute(go, os.path.dirname(entry_path), files, dirs)
+    return _execute(go, os.path.dirname(entry_path), files, dirs, at_exit=_script_ended)
+
+
+def _script_ended(error):
+    """What a script's atexit handlers would do here, where the process lives on.
+
+    qisdebug ends a recording that is still running when the script exits:
+    it writes the run, prints the findings and opens the window it was asked for.
+    """
+    session = sys.modules.get("qisdebug.core.session")
+    if session is None or session.active() is None:
+        return
+    # Python keeps an uncaught exception in sys.last_exc, which qisdebug reads
+    # to record how the script ended.
+    sys.last_exc = sys.last_value = error
+    sys.last_type = type(error) if error is not None else None
+    try:
+        session._at_exit()
+    finally:
+        sys.last_exc = sys.last_value = sys.last_type = None
 
 
 # --- Interactive console: one namespace that persists between inputs ----------
@@ -212,6 +246,9 @@ def _is_complete(source):
     """'complete', 'incomplete' (needs more lines, like `def f():`), or 'invalid'."""
     import codeop
 
+    if _console_command(source) is not None:
+        return "complete"
+
     try:
         code = codeop.compile_command(source, CONSOLE_FILE, "exec")
     except (SyntaxError, OverflowError, ValueError):
@@ -226,9 +263,56 @@ def _is_complete(source):
     return "complete"
 
 
+# `qisdebug run main.py` (or `!qisdebug …`, as in Jupyter) typed in the console
+# runs qisdebug's command line, since there is no shell to type it into.
+_COMMANDS = re.compile(r"^\s*!?\s*(qisdebug)(?:\s+(.*?))?\s*$", re.S)
+
+
+def _console_command(source):
+    """`source` as (program, argv) when it is a command line, else None."""
+    m = _COMMANDS.match(source)
+    if not m or "\n" in source.strip():
+        return None
+    if not m.group(2) and not source.lstrip().startswith("!"):
+        return None  # a bare `qisdebug` is the module, as Python
+    import shlex
+
+    try:
+        return m.group(1), shlex.split(m.group(2) or "")
+    except ValueError:
+        return None
+
+
+def _run_command(program, argv):
+    import importlib.util
+
+    if importlib.util.find_spec("qisdebug") is None:
+        return  # the worker has printed how to add it
+    from qisdebug.cli.main import main
+
+    # A command's process would exit after it; this one lives on, so settings a
+    # command puts in os.environ (e.g. --baseline's QISDEBUG_BASELINE) are undone.
+    saved, saved_environ = sys.argv, dict(os.environ)
+    sys.argv = [program, *argv]
+    try:
+        code = main(argv)
+    except SystemExit as e:  # argparse: --help, or a usage error
+        code = e.code
+    finally:
+        sys.argv = saved
+        os.environ.clear()
+        os.environ.update(saved_environ)
+    if code not in (None, 0):
+        raise SystemExit(code)
+
+
 def _console(source, files, dirs):
     """Run console input. Echoes the value of a trailing expression like the REPL."""
     import ast
+
+    command = _console_command(source)
+    if command is not None:
+        return _execute(lambda: _run_command(*command), PROJECT_DIR, files, dirs)
 
     global _console_count
     _console_count += 1
@@ -317,6 +401,170 @@ def _qisplay_no_hardware(self, *args, **kwargs):
 
 QiskitRuntimeService.__init__ = _qisplay_no_hardware
 '''
+
+
+# Appended to qisdebug's modules. It analyses a run and opens its window in
+# child processes, and Python here can't start any.
+_QISDEBUG_SESSION = '''
+
+# Patched by QisPlay: analyse the run in this process and print the findings,
+# as `qisdebug run` does, instead of in a background process.
+_qisplay_stop = stop
+
+
+def stop(analysis, show=True):
+    session = _STATE.active
+    if session is None or analysis != "background":
+        return _qisplay_stop(analysis, show)
+    path = _qisplay_stop("qisplay", show=False)
+    if path is None:
+        return None
+    from .analyzer import analyze
+    from ..cli.render import emit, verdict
+
+    emit(verdict(analyze(path, config=session.config), path), sys.stderr)
+    _show(path, session.config, show)
+    return path
+'''
+
+_QISDEBUG_VIEWER = '''
+
+# Patched by QisPlay: the window opens in this process, in a QisPlay dialog.
+def open_view(path, kind):
+    if kind != "gui":
+        raise QisDebugError(\'the terminal view can\\\'t open here; use view="gui" for the window\')
+    from ..gui import open_window
+
+    open_window(path)
+    return 0
+
+
+def rerun_refusal(run):
+    return "run the script again to record a new run"
+'''
+
+_QISDEBUG_SOURCE = '''
+
+# Patched by QisPlay: there is no user site-packages here, so
+# site.getusersitepackages() returns None, which realpath() rejects.
+_qisplay_library_roots = _library_roots
+
+
+def _library_roots():
+    user = site.getusersitepackages
+    site.getusersitepackages = lambda: user() or site.getsitepackages()[0]
+    try:
+        return _qisplay_library_roots()
+    finally:
+        site.getusersitepackages = user
+'''
+
+_QISDEBUG_SHADOW = '''
+
+# Patched by QisPlay: no threads can start here, so the checks' simulations run
+# on the calling thread.
+class _QisplayInline:
+    def submit(self, function, *args, **kwargs):
+        from concurrent.futures import Future
+
+        future = Future()
+        try:
+            future.set_result(function(*args, **kwargs))
+        except BaseException as error:
+            future.set_exception(error)
+        return future
+
+
+_SHADOW = _QisplayInline()
+'''
+
+_QISDEBUG_CLI = '''
+
+# Patched by QisPlay: `qisdebug run` runs the script in this process, as
+# `python -m qisdebug._startup script.py` would in a child one.
+def startup_hook_fires():
+    return False
+
+
+def _run_script(command, environment, tail):
+    import traceback
+
+    from .. import _startup
+
+    script = command[3:]  # after: python -m qisdebug._startup
+    saved_environ = dict(os.environ)
+    saved_argv, saved_path = sys.argv, list(sys.path)
+    saved_stdout = sys.stdout
+    os.environ.update(environment)
+    if tail is not None:  # --json: the script's output goes to stderr
+
+        class _Tee:
+            def write(self, text):
+                sys.stderr.write(text)
+                tail.extend(text.splitlines())
+                return len(text)
+
+            def flush(self):
+                sys.stderr.flush()
+
+        sys.stdout = _Tee()
+    code = 0
+    error = None
+    try:
+        _startup._main(script)
+    except SystemExit as exit:
+        code = exit.code if isinstance(exit.code, int) else 0 if exit.code is None else 1
+        if not isinstance(exit.code, (int, type(None))):
+            print(exit.code, file=sys.stderr)
+    except KeyboardInterrupt:
+        raise
+    except BaseException as caught:
+        error, code = caught, 1
+        shown = traceback.TracebackException.from_exception(caught)
+        target = os.path.abspath(script[0]) if script and script[0] != "-m" else None
+        frames = list(shown.stack)
+        start = next((i for i, f in enumerate(frames) if os.path.abspath(f.filename) == target), 0)
+        shown.stack = traceback.StackSummary.from_list(frames[start:])
+        sys.stderr.write("".join(shown.format()))
+    finally:
+        sys.stdout = saved_stdout
+        from ..core import session as _session
+
+        if _session.active() is not None:  # what atexit would do as the child exits
+            sys.last_exc = error
+            try:
+                _session._at_exit()
+            finally:
+                sys.last_exc = None
+        os.environ.clear()
+        os.environ.update(saved_environ)
+        sys.argv, sys.path[:] = saved_argv, saved_path
+    return code
+'''
+
+
+def _patch_qisdebug():
+    """Run qisdebug's analysis and window in this process; call after installing it."""
+    import importlib.util
+
+    spec = importlib.util.find_spec("qisdebug")
+    if spec is None or spec.origin is None:
+        return
+    core = os.path.join(os.path.dirname(spec.origin), "core")
+    patches = (
+        ("session.py", _QISDEBUG_SESSION),
+        ("viewer.py", _QISDEBUG_VIEWER),
+        ("source.py", _QISDEBUG_SOURCE),
+        ("../qiskit/shadow.py", _QISDEBUG_SHADOW),
+        ("../cli/main.py", _QISDEBUG_CLI),
+    )
+    for name, patch in patches:
+        path = os.path.normpath(os.path.join(core, name))
+        with open(path) as f:
+            if "Patched by QisPlay" in f.read():
+                continue
+        with open(path, "a") as f:
+            f.write(patch)
 
 
 def _patch_ibm_runtime():

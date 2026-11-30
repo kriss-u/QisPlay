@@ -1,4 +1,4 @@
-Build qiskit 2.5.2 for WebAssembly (Pyodide 314, wasm32-unknown-emscripten).
+Build qiskit 2.6.2 for WebAssembly (Pyodide 314, wasm32-unknown-emscripten).
 
 - crossterm (terminal size for the text drawer) pulls in mio, which has no wasm
   backend: make it a non-emscripten dependency and assume 80 columns.
@@ -9,7 +9,7 @@ Build qiskit 2.5.2 for WebAssembly (Pyodide 314, wasm32-unknown-emscripten).
 
 --- a/Cargo.lock
 +++ b/Cargo.lock
-@@ -125,16 +125,6 @@
+@@ -134,16 +134,6 @@
  checksum = "3d62b7694a562cdf5a74227903507c56ab2cc8bdd1f781ed5cb4cf9c9f810bfc"
  
  [[package]]
@@ -26,14 +26,14 @@ Build qiskit 2.5.2 for WebAssembly (Pyodide 314, wasm32-unknown-emscripten).
  name = "autocfg"
  version = "1.5.1"
  source = "registry+https://github.com/rust-lang/crates.io-index"
-@@ -391,28 +381,6 @@
+@@ -382,28 +372,6 @@
  ]
  
  [[package]]
 -name = "crossbeam"
--version = "0.8.4"
+-version = "0.8.5"
 -source = "registry+https://github.com/rust-lang/crates.io-index"
--checksum = "1137cd7e7fc0fb5d3c5a8678be38ec56e819125d8d7907411fe24ccb943faca8"
+-checksum = "e71406cd8807725f7ac2f999a4cdd32e98f829fdf65f528343cebf945e41df1e"
 -dependencies = [
 - "crossbeam-channel",
 - "crossbeam-deque",
@@ -44,34 +44,34 @@ Build qiskit 2.5.2 for WebAssembly (Pyodide 314, wasm32-unknown-emscripten).
 -
 -[[package]]
 -name = "crossbeam-channel"
--version = "0.5.15"
+-version = "0.5.17"
 -source = "registry+https://github.com/rust-lang/crates.io-index"
--checksum = "82b8f8f868b36967f9606790d1903570de9ceaf870a7bf9fbbd3016d636a2cb2"
+-checksum = "98b0cc327b5bc766e7fda9c9260cc0fa81b43a8e240440422dff70788e3f9ef1"
 -dependencies = [
 - "crossbeam-utils",
 -]
 -
 -[[package]]
  name = "crossbeam-deque"
- version = "0.8.6"
+ version = "0.8.8"
  source = "registry+https://github.com/rust-lang/crates.io-index"
-@@ -432,15 +400,6 @@
+@@ -423,15 +391,6 @@
  ]
  
  [[package]]
 -name = "crossbeam-queue"
--version = "0.3.12"
+-version = "0.3.14"
 -source = "registry+https://github.com/rust-lang/crates.io-index"
--checksum = "0f58bbc28f91df819d0aa2a2c00cd19754769c2fad90579b3592b1c9ba7a3115"
+-checksum = "03e8bd762f7479489c70ed6c768ddca99d7296857de437a68dcb2a94365b3fae"
 -dependencies = [
 - "crossbeam-utils",
 -]
 -
 -[[package]]
  name = "crossbeam-utils"
- version = "0.8.21"
+ version = "0.8.23"
  source = "registry+https://github.com/rust-lang/crates.io-index"
-@@ -690,15 +649,6 @@
+@@ -692,15 +651,6 @@
  
  [[package]]
  name = "equator"
@@ -87,7 +87,7 @@ Build qiskit 2.5.2 for WebAssembly (Pyodide 314, wasm32-unknown-emscripten).
  version = "0.6.0"
  source = "registry+https://github.com/rust-lang/crates.io-index"
  checksum = "02da895aab06bbebefb6b2595f6d637b18c9ff629b4cd840965bb3164e4194b0"
-@@ -719,17 +669,6 @@
+@@ -721,17 +671,6 @@
  
  [[package]]
  name = "equator-macro"
@@ -97,7 +97,7 @@ Build qiskit 2.5.2 for WebAssembly (Pyodide 314, wasm32-unknown-emscripten).
 -dependencies = [
 - "proc-macro2",
 - "quote",
-- "syn 2.0.118",
+- "syn 2.0.119",
 -]
 -
 -[[package]]
@@ -105,7 +105,7 @@ Build qiskit 2.5.2 for WebAssembly (Pyodide 314, wasm32-unknown-emscripten).
  version = "0.6.0"
  source = "registry+https://github.com/rust-lang/crates.io-index"
  checksum = "2b14b339eb76d07f052cdbad76ca7c1310e56173a138095d3bf42a23c06ef5d8"
-@@ -764,16 +703,13 @@
+@@ -766,16 +705,13 @@
   "generativity",
   "libm",
   "nano-gemm",
@@ -114,7 +114,7 @@ Build qiskit 2.5.2 for WebAssembly (Pyodide 314, wasm32-unknown-emscripten).
   "num-traits",
   "private-gemm-x86",
   "pulp",
-  "rand 0.9.4",
+  "rand 0.9.5",
   "rand_distr 0.5.1",
 - "rayon",
   "reborrow",
@@ -122,7 +122,7 @@ Build qiskit 2.5.2 for WebAssembly (Pyodide 314, wasm32-unknown-emscripten).
  ]
  
  [[package]]
-@@ -919,7 +855,6 @@
+@@ -921,7 +857,6 @@
   "paste",
   "pulp",
   "raw-cpuid",
@@ -130,7 +130,7 @@ Build qiskit 2.5.2 for WebAssembly (Pyodide 314, wasm32-unknown-emscripten).
   "seq-macro",
   "sysctl",
  ]
-@@ -938,7 +873,6 @@
+@@ -940,7 +875,6 @@
   "num-traits",
   "paste",
   "raw-cpuid",
@@ -138,14 +138,14 @@ Build qiskit 2.5.2 for WebAssembly (Pyodide 314, wasm32-unknown-emscripten).
   "seq-macro",
  ]
  
-@@ -979,21 +913,6 @@
+@@ -981,21 +915,6 @@
  checksum = "d2c81fb5260e37854d09d5c87183309fd8c555b75289427884b25660bc87a85e"
  
  [[package]]
 -name = "generator"
--version = "0.8.9"
+-version = "0.8.10"
 -source = "registry+https://github.com/rust-lang/crates.io-index"
--checksum = "b3b854b0e584ead1a33f18b2fcad7cf7be18b3875c78816b753639aa501513ae"
+-checksum = "54ade96dc9003043bce7c035c85a9df5a858bfb2039c5a2e6fdf00f324f6c551"
 -dependencies = [
 - "cc",
 - "cfg-if",
@@ -157,11 +157,11 @@ Build qiskit 2.5.2 for WebAssembly (Pyodide 314, wasm32-unknown-emscripten).
 -]
 -
 -[[package]]
- name = "generic-array"
- version = "0.14.7"
+ name = "getrandom"
+ version = "0.2.17"
  source = "registry+https://github.com/rust-lang/crates.io-index"
-@@ -1434,28 +1353,6 @@
- checksum = "953f07c43838f8e6f9758cab68bf5bed85465e7587ebe0b823f1bcd81978ad3a"
+@@ -1465,28 +1384,6 @@
+ checksum = "f9f8bd3e56ce4dfc153cf470fffbfa98c7620958b312ca5c3a4b8d5181fd13c6"
  
  [[package]]
 -name = "loom"
@@ -187,9 +187,9 @@ Build qiskit 2.5.2 for WebAssembly (Pyodide 314, wasm32-unknown-emscripten).
 -
 -[[package]]
  name = "matrixmultiply"
- version = "0.3.10"
+ version = "0.3.11"
  source = "registry+https://github.com/rust-lang/crates.io-index"
-@@ -1675,17 +1572,6 @@
+@@ -1726,17 +1623,6 @@
  
  [[package]]
  name = "npyz"
@@ -207,7 +207,7 @@ Build qiskit 2.5.2 for WebAssembly (Pyodide 314, wasm32-unknown-emscripten).
  version = "0.9.1"
  source = "registry+https://github.com/rust-lang/crates.io-index"
  checksum = "0a01a88a1d2f89d362475ad16f34de3994f7c86b12259236f5d33537b040bcd4"
-@@ -1697,15 +1583,6 @@
+@@ -1748,15 +1634,6 @@
  ]
  
  [[package]]
@@ -223,7 +223,7 @@ Build qiskit 2.5.2 for WebAssembly (Pyodide 314, wasm32-unknown-emscripten).
  name = "num"
  version = "0.4.3"
  source = "registry+https://github.com/rust-lang/crates.io-index"
-@@ -2053,14 +1930,10 @@
+@@ -2111,14 +1988,10 @@
  source = "registry+https://github.com/rust-lang/crates.io-index"
  checksum = "0af8c3e5087969c323f667ccb4b789fa0954f5aa650550e38e81cf9108be21b5"
  dependencies = [
@@ -238,7 +238,7 @@ Build qiskit 2.5.2 for WebAssembly (Pyodide 314, wasm32-unknown-emscripten).
  ]
  
  [[package]]
-@@ -2427,7 +2300,7 @@
+@@ -2519,7 +2392,7 @@
   "bytemuck",
   "hashbrown 0.15.5",
   "ndarray",
@@ -247,7 +247,7 @@ Build qiskit 2.5.2 for WebAssembly (Pyodide 314, wasm32-unknown-emscripten).
   "num-bigint",
   "num-complex",
   "num-traits",
-@@ -2899,12 +2772,6 @@
+@@ -3001,12 +2874,6 @@
  ]
  
  [[package]]
@@ -260,7 +260,7 @@ Build qiskit 2.5.2 for WebAssembly (Pyodide 314, wasm32-unknown-emscripten).
  name = "scopeguard"
  version = "1.2.0"
  source = "registry+https://github.com/rust-lang/crates.io-index"
-@@ -2986,15 +2853,6 @@
+@@ -3077,15 +2944,6 @@
  ]
  
  [[package]]
@@ -276,7 +276,7 @@ Build qiskit 2.5.2 for WebAssembly (Pyodide 314, wasm32-unknown-emscripten).
  name = "shlex"
  version = "2.0.1"
  source = "registry+https://github.com/rust-lang/crates.io-index"
-@@ -3066,19 +2924,6 @@
+@@ -3169,19 +3027,6 @@
  ]
  
  [[package]]
@@ -296,8 +296,8 @@ Build qiskit 2.5.2 for WebAssembly (Pyodide 314, wasm32-unknown-emscripten).
  name = "stable_deref_trait"
  version = "1.2.1"
  source = "registry+https://github.com/rust-lang/crates.io-index"
-@@ -3246,55 +3091,6 @@
- checksum = "756daf9b1013ebe47a8776667b466417e2d4c5679d441c26230efd9ef78692db"
+@@ -3373,55 +3218,6 @@
+ checksum = "7d56353a2a665ad0f41a421187180aab746c8c325620617ad883a99a1cbe66d2"
  
  [[package]]
 -name = "tracing"
@@ -352,7 +352,7 @@ Build qiskit 2.5.2 for WebAssembly (Pyodide 314, wasm32-unknown-emscripten).
  name = "triomphe"
  version = "0.1.11"
  source = "registry+https://github.com/rust-lang/crates.io-index"
-@@ -3367,12 +3163,6 @@
+@@ -3494,12 +3290,6 @@
  ]
  
  [[package]]
@@ -365,7 +365,7 @@ Build qiskit 2.5.2 for WebAssembly (Pyodide 314, wasm32-unknown-emscripten).
  name = "version_check"
  version = "0.9.5"
  source = "registry+https://github.com/rust-lang/crates.io-index"
-@@ -3496,30 +3286,6 @@
+@@ -3633,30 +3423,6 @@
  checksum = "f0805222e57f7521d6a62e36fa9163bc891acd422f971defe97d64e70d0a4fe5"
  
  [[package]]
@@ -398,19 +398,19 @@ Build qiskit 2.5.2 for WebAssembly (Pyodide 314, wasm32-unknown-emscripten).
  source = "registry+https://github.com/rust-lang/crates.io-index"
 --- a/Cargo.toml
 +++ b/Cargo.toml
-@@ -21,7 +21,8 @@
+@@ -22,7 +22,8 @@
  num-bigint = "0.4"
- num-complex = "0.4"
- nalgebra = "0.34"
+ num-complex = { version = "0.4", features = ["bytemuck"] }
+ nalgebra = "0.35"
 -faer = "0.24"
 +# No rayon: its spindle thread pool needs atomic-wait, which lacks an emscripten backend.
 +faer = { version = "0.24", default-features = false, features = ["std", "sparse-linalg", "rand"] }
  numpy = "0.29"
- ndarray = "0.16"
+ ndarray = "0.17"
  smallvec = "1.15"
 --- a/crates/circuit/Cargo.toml
 +++ b/crates/circuit/Cargo.toml
-@@ -30,13 +30,16 @@
+@@ -32,7 +32,6 @@
  nom.workspace = true
  nom-unicode.workspace = true
  nom-language.workspace = true
@@ -418,8 +418,9 @@ Build qiskit 2.5.2 for WebAssembly (Pyodide 314, wasm32-unknown-emscripten).
  unicode-width = "0.2"
  ahash = "0.8.12"
  unicode-segmentation = "1.13"
- lexical-core = "1.0.6"
+@@ -40,6 +39,10 @@
  lexical-write-float = "1.0.6"
+ indexmap.workspace = true
  
 +# crossterm's event loop depends on mio, which does not support WebAssembly.
 +[target.'cfg(not(target_os = "emscripten"))'.dependencies]
@@ -438,7 +439,7 @@ Build qiskit 2.5.2 for WebAssembly (Pyodide 314, wasm32-unknown-emscripten).
  use crossterm::terminal;
  use hashbrown::HashSet;
  use itertools::{Itertools, MinMaxResult};
-@@ -53,6 +54,10 @@
+@@ -66,6 +67,10 @@
      let fold = match fold {
          Some(f) => f,
          None => {
@@ -478,7 +479,15 @@ Build qiskit 2.5.2 for WebAssembly (Pyodide 314, wasm32-unknown-emscripten).
          executor.shutdown(wait=False)
 --- a/qiskit/utils/parallel.py
 +++ b/qiskit/utils/parallel.py
-@@ -199,6 +199,9 @@
+@@ -59,6 +59,7 @@
+ import multiprocessing
+ import os
+ import platform
++import sys
+ import warnings
+ from concurrent.futures import ProcessPoolExecutor
+ 
+@@ -193,6 +194,9 @@
      """
      # It's a configuration function with many simple choices - it'd be less clean to return late.
  

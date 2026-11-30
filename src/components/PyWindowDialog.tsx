@@ -1,5 +1,5 @@
 // Shows a page a script opened through the `webview` stand-in (pywebview's
-// API), e.g. qisdebug's `debug.show()` timeline viewer. The page runs in a
+// API), e.g. qisdebug's findings window. The page runs in a
 // sandboxed frame with no access to the app; its `window.pywebview.api.<m>()`
 // calls are posted here and forwarded to the Python object behind it.
 import { CloseButton, Dialog, Portal } from "@chakra-ui/react";

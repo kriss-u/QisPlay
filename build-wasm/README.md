@@ -2,7 +2,7 @@
 
 ## Overview
 Cross-compiles `qiskit` (Rust / PyO3) and `qiskit-aer` (C++ / pybind11 / CMake) to
-WebAssembly wheels for Pyodide 314.0.7 (CPython 3.14), then installs them into
+WebAssembly wheels for Pyodide 314.0.8 (CPython 3.14), then installs them into
 `../public/wheels/` and rewrites that folder's `manifest.json`. The app worker loads
 those wheels at runtime. Cloudflare Pages cannot build them, so the resulting wheels
 are committed.
@@ -16,7 +16,7 @@ Gitignored work directories (not documented here): `dist/`, `sdists/`, `src/`,
 ## Interface
 - `build.sh`: the only source file. Run as `npm run build:wasm` (from the repo root)
   or directly. It is re-runnable and `cd`s to its own folder. Pinned variables at the
-  top: `PYODIDE_VERSION=314.0.7`, `QISKIT_VERSION=2.5.2`, `AER_VERSION=0.17.2`,
+  top: `PYODIDE_VERSION=314.0.8`, `QISKIT_VERSION=2.6.2`, `AER_VERSION=0.18.4`,
   `OPENBLAS_ZIP` / `OPENBLAS_SHA256`. Host requirements: Python 3.14, rustup, cmake,
   git, curl.
   - Helper functions: `sdist name version` (download and cache an sdist) and
@@ -27,12 +27,12 @@ Gitignored work directories (not documented here): `dist/`, `sdists/`, `src/`,
     install into `../public/wheels/`.
 - `patches/` (data only, no source files; the source of truth for every upstream
   change):
-  - `patches/qiskit-2.5.2-emscripten.patch`: touches `Cargo.lock`, `Cargo.toml`,
+  - `patches/qiskit-2.6.2-emscripten.patch`: touches `Cargo.lock`, `Cargo.toml`,
     `crates/circuit/Cargo.toml`, `crates/circuit/src/circuit_drawer.rs`,
     `qiskit/primitives/primitive_job.py`, `qiskit/utils/parallel.py`.
-  - `patches/qiskit-aer-0.17.2-emscripten.patch`: touches `CMakeLists.txt`,
+  - `patches/qiskit-aer-0.18.4-emscripten.patch`: touches `CMakeLists.txt`,
     `cmake/dependency_utils.cmake`, `pyproject.toml`, `setup.py`,
-    `qiskit_aer/backends/backend_utils.py`, `qiskit_aer/backends/wrappers/CMakeLists.txt`,
+    `qiskit_aer/backends/backend_utils.py`,
     `qiskit_aer/jobs/utils.py`, `src/framework/{blas_protos,lapack_protos,utils}.hpp`,
     and adds `wasm-deps/include/omp.h`.
   - Names follow `<pkg>-<version>-emscripten.patch`; `build.sh` builds the filename

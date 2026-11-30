@@ -4,6 +4,7 @@ import {
   Field,
   Input,
   Portal,
+  Stack,
   Toast,
   Toaster as ChakraToaster,
 } from "@chakra-ui/react";
@@ -18,8 +19,12 @@ export function Toaster() {
         {(toast) => (
           <Toast.Root width={{ md: "sm" }}>
             <Toast.Indicator />
-            <Toast.Title>{toast.title}</Toast.Title>
-            {toast.description && <Toast.Description>{toast.description}</Toast.Description>}
+            <Stack gap="1" flex="1" maxWidth="100%">
+              <Toast.Title>{toast.title}</Toast.Title>
+              {toast.description && <Toast.Description>{toast.description}</Toast.Description>}
+            </Stack>
+            {/* e.g. "Update" on the packages-changed toast */}
+            {toast.action && <Toast.ActionTrigger>{toast.action.label}</Toast.ActionTrigger>}
             <Toast.CloseTrigger />
           </Toast.Root>
         )}
