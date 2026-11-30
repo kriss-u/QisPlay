@@ -92,7 +92,7 @@ const OPTIONAL: Optional[] = [
     needs: ["rich", "pygments", "annotated-types"],
     nodeps: true,
     pypi: ["pydantic>=2.13"],
-    pin: "qisdebug==1.1.1",
+    pin: "qisdebug==1.2.1",
   },
   // The formatter, not something project code imports.
   { name: "black", uses: /(?!)/ },

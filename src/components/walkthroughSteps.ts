@@ -114,7 +114,7 @@ export const STEPS: Step[] = [
     icon: LuBug,
     description:
       'Add qisdebug in Packages and a Debug menu appears here. It runs your file through QisDebug, which prints what looks wrong, such as a compose() result you never used, with the line that caused it, and opens its window. It can also save a run as a baseline and compare later runs with it. Each item types its qisdebug command into the console, so you can run them there too, or call qisdebug.start(view="gui") in your code.',
-    news: "QisDebug 1.1 reports findings, such as a compose() result you never used, with the line that caused it. Add it in Packages for a Debug menu next to Run: debug in its window, save a baseline and compare with it. The console takes its commands too, such as qisdebug run main.py.",
+    news: "QisDebug 1.2 reports findings, such as a compose() result you never used, with the line that caused it. Add it in Packages for a Debug menu next to Run: debug in its window, save a baseline and compare with it. The console takes its commands too, such as qisdebug run main.py.",
     placement: "bottom-start",
     fallback: "run",
   },

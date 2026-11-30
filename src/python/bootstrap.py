@@ -443,40 +443,6 @@ def rerun_refusal(run):
     return "run the script again to record a new run"
 '''
 
-_QISDEBUG_SOURCE = '''
-
-# Patched by QisPlay: there is no user site-packages here, so
-# site.getusersitepackages() returns None, which realpath() rejects.
-_qisplay_library_roots = _library_roots
-
-
-def _library_roots():
-    user = site.getusersitepackages
-    site.getusersitepackages = lambda: user() or site.getsitepackages()[0]
-    try:
-        return _qisplay_library_roots()
-    finally:
-        site.getusersitepackages = user
-'''
-
-_QISDEBUG_SHADOW = '''
-
-# Patched by QisPlay: no threads can start here, so the checks' simulations run
-# on the calling thread.
-class _QisplayInline:
-    def submit(self, function, *args, **kwargs):
-        from concurrent.futures import Future
-
-        future = Future()
-        try:
-            future.set_result(function(*args, **kwargs))
-        except BaseException as error:
-            future.set_exception(error)
-        return future
-
-
-_SHADOW = _QisplayInline()
-'''
 
 _QISDEBUG_CLI = '''
 
@@ -554,8 +520,6 @@ def _patch_qisdebug():
     patches = (
         ("session.py", _QISDEBUG_SESSION),
         ("viewer.py", _QISDEBUG_VIEWER),
-        ("source.py", _QISDEBUG_SOURCE),
-        ("../qiskit/shadow.py", _QISDEBUG_SHADOW),
         ("../cli/main.py", _QISDEBUG_CLI),
     )
     for name, patch in patches:

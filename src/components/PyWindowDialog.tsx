@@ -91,6 +91,9 @@ export function PyWindowDialog(props: {
                   srcDoc={srcDoc}
                   // Scripts only: an opaque origin, so the page can't reach the app or its storage.
                   sandbox="allow-scripts"
+                  // Write-only clipboard, for pages' copy buttons (qisdebug's window has
+                  // no clipboard tool to use from Python here, so its page copies itself).
+                  allow="clipboard-write"
                   style={{ flex: 1, border: 0, width: "100%", colorScheme: colorMode }}
                 />
               )}
