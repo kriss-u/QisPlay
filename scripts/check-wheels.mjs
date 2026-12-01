@@ -25,6 +25,25 @@ for (const wheel of manifest.wheels ?? []) {
   }
 }
 
+// requirements.txt restates the manifest's pins for tools that read the repository (the
+// Qiskit Ecosystem's checks), so it must name exactly the wheels' names and versions.
+const pin = (wheel) => wheel.split("-").slice(0, 2).join("==").replaceAll("_", "-").toLowerCase();
+const expectedPins = (manifest.wheels ?? []).map(pin).sort();
+const requirementsFile = join(wheelsDir, "requirements.txt");
+const declaredPins = existsSync(requirementsFile)
+  ? readFileSync(requirementsFile, "utf8")
+      .split("\n")
+      .map((line) => line.split("#")[0].trim())
+      .filter(Boolean)
+      .sort()
+  : null;
+if (!declaredPins) errors.push("public/wheels/requirements.txt is missing");
+else if (declaredPins.join("\n") !== expectedPins.join("\n")) {
+  errors.push(
+    `public/wheels/requirements.txt doesn't match manifest.json: expected ${expectedPins.join(", ")}; found ${declaredPins.join(", ")}`,
+  );
+}
+
 const installed = JSON.parse(readFileSync(join(root, "node_modules", "pyodide", "package.json"), "utf8")).version;
 const pins = {
   "node_modules/pyodide": installed,

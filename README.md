@@ -300,7 +300,7 @@ src/components/                explorer, tabs, editor, console, palette, dialogs
 public/sw.js                   service worker that finishes saves after the tab closes
 public/_headers                Cloudflare Pages headers (COOP/COEP, caching)
 vite-seo.ts                    SEO plugin: meta tags, JSON-LD, sitemap, robots, GA4
-public/wheels/                 committed wheels (qiskit, qiskit-aer and the PyPI ones) and manifest.json
+public/wheels/                 committed wheels (qiskit, qiskit-aer and the PyPI ones), manifest.json, requirements.txt
 build-wasm/                    build.sh + patches for those wheels
 scripts/                       copy Pyodide runtime and Material icons into public/
 ```

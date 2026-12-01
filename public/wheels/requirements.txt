@@ -1,0 +1,10 @@
+# The wheels in this folder, which QisPlay installs into its in-browser Python at startup.
+# It states QisPlay's Qiskit dependency; it is not a way to install QisPlay.
+# Written by build-wasm/build.sh, checked against manifest.json by scripts/check-wheels.mjs.
+dill==0.4.1
+pylatexenc==2.11
+qiskit-aer==0.18.4
+qiskit==2.6.2
+rustworkx==0.18.1
+stevedore==5.10.0
+typing-extensions==4.16.0

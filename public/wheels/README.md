@@ -11,6 +11,10 @@ startup makes no request to PyPI. They are committed because Cloudflare Pages ca
   package once the older one is installed.
 - **python-dateutil** comes from the Pyodide distribution (a matplotlib dependency).
 
+`requirements.txt` states the same pins in pip's syntax (`qiskit==2.6.2`, ...). It is how QisPlay
+declares its Qiskit dependency to tools that read the repository, such as the Qiskit Ecosystem's
+checks, and is not used to install anything. `build-wasm/build.sh` rewrites it with the manifest.
+
 `manifest.json` also holds a `sha256` for every wheel. `scripts/check-wheels.mjs` checks them (and that the Pyodide version pins agree) before `npm run dev` and `npm run build`, because the wheels are built for one Pyodide release: after `npm update pyodide`, rebuild or replace them and update the pins. A wheel whose content changes must get a new filename, so a cache can never serve stale bytes.
 
 | Wheel | SHA-256 (matches PyPI) |
@@ -22,5 +26,5 @@ startup makes no request to PyPI. They are committed because Cloudflare Pages ca
 | `typing_extensions-4.16.0-py3-none-any.whl` | `481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8` |
 
 To update one, download the new wheel from PyPI (a pure wheel, or the `pyemscripten_2026_0_wasm32`
-one for rustworkx), replace the file, update `manifest.json` and this table, and check that a cold
+one for rustworkx), replace the file, update `manifest.json`, `requirements.txt` and this table, and check that a cold
 start still makes no request to `pypi.org` or `files.pythonhosted.org`.

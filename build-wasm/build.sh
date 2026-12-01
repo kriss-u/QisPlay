@@ -81,5 +81,15 @@ wheels = kept + sorted(glob.glob("qiskit-*.whl")) + sorted(glob.glob("qiskit_aer
 sha256 = {w: hashlib.sha256(open(w, "rb").read()).hexdigest() for w in wheels}
 json.dump({"wheels": wheels, "sha256": sha256}, open("manifest.json", "w"), indent=2)
 print("manifest:", wheels)
+# requirements.txt states the same pins in pip's syntax, which is where tools that read
+# a repository (the Qiskit Ecosystem's checks) look for the qiskit dependency.
+pins = sorted("{}=={}".format(*w.split("-")[:2]).replace("_", "-").lower() for w in wheels)
+with open("requirements.txt", "w") as f:
+    f.write(
+        "# The wheels in this folder, which QisPlay installs into its in-browser Python at startup.\n"
+        "# It states QisPlay's Qiskit dependency; it is not a way to install QisPlay.\n"
+        "# Written by build-wasm/build.sh, checked against manifest.json by scripts/check-wheels.mjs.\n"
+    )
+    f.write("".join(p + "\n" for p in pins))
 EOF
 )
