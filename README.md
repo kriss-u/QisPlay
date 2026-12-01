@@ -56,7 +56,7 @@ npm run build:wasm # rebuild the qiskit / qiskit-aer wheels (rarely needed)
   (`src/python/webview.py`) supports `html=` windows and `url=` pages on the local
   filesystem, whose stylesheets and ES modules it inlines (modules as blob URLs
   behind an import map).
-- **qisdebug:** pinned to 1.2.1, because `_patch_qisdebug` in `bootstrap.py` patches
+- **qisdebug:** pinned to 1.3.0, because `_patch_qisdebug` in `bootstrap.py` patches
   its internals: it analyses runs, opens its window and runs `qisdebug run`'s script in
   child processes, which Python can't start here. Its window's copy buttons use the
   page's clipboard (the dialog's iframe has `allow="clipboard-write"`), since Python has
