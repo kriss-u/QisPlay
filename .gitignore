@@ -35,3 +35,6 @@ public/file-icons/
 .wrangler/
 .dev.vars
 .claude/settings.local.json
+
+# Sphinx docs build output
+docs/_build/

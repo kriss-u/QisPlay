@@ -1,5 +1,7 @@
 # QisPlay
 
+[![Qiskit Ecosystem](https://qisk.it/e-338806b7)](https://qisk.it/e)
+
 A Python and Qiskit playground that runs entirely in the browser. It has a VS Code-style
 editor, a file explorer with projects, a Python console and plots. There's no server
 and no account; everything a user creates is stored in their own browser.
@@ -106,6 +108,26 @@ npm run build:wasm # rebuild the qiskit / qiskit-aer wheels (rarely needed)
   locally, but IBM's cloud APIs send no CORS headers, so the browser can't reach them.
   After install, the worker patches `QiskitRuntimeService.__init__` to raise a clear
   error instead (`_patch_ibm_runtime` in `bootstrap.py`).
+
+## User guide
+
+`docs/` is a Sphinx user guide in the Qiskit Ecosystem theme
+([qiskit-sphinx-theme](https://github.com/Qiskit/qiskit_sphinx_theme)). It covers using
+the app, not its code, so it has no autodoc pages. Like the UI, it says "Python" and
+never names the runtime.
+
+```sh
+pip install -r docs/requirements.txt
+sphinx-build -W -b html docs docs/_build/html
+```
+
+It follows the Qiskit Ecosystem layout (Getting Started, Tutorials, How-to Guides,
+Explanations, Release Notes); there's no API Reference, because QisPlay is an app,
+not a library. `.github/workflows/docs.yml` builds it on every push to `main` that
+touches `docs/` and publishes it to GitHub Pages at
+<https://kriss-u.github.io/QisPlay/>. Pull requests only build it, so warnings fail
+the check. Add a release note to `docs/release_notes.rst` with each user-facing
+change.
 
 ## Deploying to Cloudflare Pages
 
