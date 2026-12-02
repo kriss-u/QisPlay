@@ -4,7 +4,13 @@
 // pywebview's API (webview.py) show in a dialog and call back in here.
 import type { PyodideInterface } from "pyodide";
 import type { PyProxy } from "pyodide/ffi";
-import type { Completion, FromWorker, ProjectFiles, Target, ToWorker } from "./protocol";
+import type {
+  Completion,
+  FromWorker,
+  ProjectFiles,
+  Target,
+  ToWorker,
+} from "./protocol";
 import bootstrap from "./bootstrap.py?raw";
 import webviewShim from "./webview.py?raw";
 
@@ -67,7 +73,10 @@ const OPTIONAL: Optional[] = [
   { name: "sympy", uses: /\bsympy\b/, pyodide: true },
   { name: "qiskit-algorithms", uses: /\bqiskit_algorithms\b/ }, // VQE, QAOA, Grover, optimizers
   // Only qasm3.load/loads need it; qasm3.dumps and loads_experimental are built in.
-  { name: "qiskit-qasm3-import", uses: /\bqasm3\.loads?\b|\bqiskit_qasm3_import\b/ },
+  {
+    name: "qiskit-qasm3-import",
+    uses: /\bqasm3\.loads?\b|\bqiskit_qasm3_import\b/,
+  },
   { name: "pandas", uses: /\bpandas\b/, pyodide: true },
   // Fake backends and local-mode primitives work offline. IBM's cloud APIs
   // send no CORS headers, so QiskitRuntimeService can't reach them from here.
@@ -92,7 +101,7 @@ const OPTIONAL: Optional[] = [
     needs: ["rich", "pygments", "annotated-types"],
     nodeps: true,
     pypi: ["pydantic>=2.13"],
-    pin: "qisdebug==1.3.0",
+    pin: "qisdebug==1.4.0",
   },
   // The formatter, not something project code imports.
   { name: "black", uses: /(?!)/ },
@@ -137,7 +146,9 @@ async function localWheels(): Promise<string[]> {
   if (!res.ok) throw new Error(`wheels/manifest.json (HTTP ${res.status})`);
   const { wheels } = (await res.json()) as { wheels?: string[] };
   if (!wheels?.length) throw new Error("wheels/manifest.json lists no wheels");
-  return wheels.map((w) => new URL(`${BASE}wheels/${w}`, ctx.location.href).href);
+  return wheels.map((w) =>
+    new URL(`${BASE}wheels/${w}`, ctx.location.href).href
+  );
 }
 
 /** Fails with the file's name when a wheel can't be fetched: micropip alone reports a bad zip. */
@@ -162,17 +173,25 @@ const RETRY_WAITS_MS = [1000, 3000];
  * network). A final failure says what was being loaded and why it failed, and
  * reaches the user through the usual "Failed to start Python" path.
  */
-async function withRetry<T>(what: string, step: (retry: boolean) => Promise<T>): Promise<T> {
-  for (let attempt = 0; ; attempt++) {
+async function withRetry<T>(
+  what: string,
+  step: (retry: boolean) => Promise<T>,
+): Promise<T> {
+  for (let attempt = 0;; attempt++) {
     try {
       return await step(attempt > 0);
     } catch (err) {
       if (attempt >= RETRY_WAITS_MS.length) {
-        const cause = (err instanceof Error ? err.message : String(err)).trim().split("\n").pop();
-        throw new Error(`Couldn't load ${what}: ${cause}. Check your connection and reload.`);
+        const cause = (err instanceof Error ? err.message : String(err)).trim()
+          .split("\n").pop();
+        throw new Error(
+          `Couldn't load ${what}: ${cause}. Check your connection and reload.`,
+        );
       }
       status("A download failed. Trying again…");
-      await new Promise((resolve) => setTimeout(resolve, RETRY_WAITS_MS[attempt]));
+      await new Promise((resolve) =>
+        setTimeout(resolve, RETRY_WAITS_MS[attempt])
+      );
     }
   }
 }
@@ -182,7 +201,10 @@ async function init(buffer?: SharedArrayBuffer) {
   const { loadPyodide } = (await import(
     /* @vite-ignore */ `${PYODIDE_URL}pyodide.mjs`
   )) as typeof import("pyodide");
-  py = await loadPyodide({ indexURL: PYODIDE_URL, packageBaseUrl: PACKAGE_CDN });
+  py = await loadPyodide({
+    indexURL: PYODIDE_URL,
+    packageBaseUrl: PACKAGE_CDN,
+  });
 
   // Package installers print progress; keep it out of the user's output.
   py.setStdout({ batched: () => {} });
@@ -194,8 +216,9 @@ async function init(buffer?: SharedArrayBuffer) {
   }
 
   status("Loading scientific packages…");
-  await withRetry("Python's scientific packages", () =>
-    py!.loadPackage(PYODIDE_PACKAGES, { messageCallback: () => {} }),
+  await withRetry(
+    "Python's scientific packages",
+    () => py!.loadPackage(PYODIDE_PACKAGES, { messageCallback: () => {} }),
   );
 
   const micropip = py.pyimport("micropip");
@@ -221,12 +244,31 @@ sys.path.insert(0, "/opt/qisplay")
 import _runner
 `);
   runner = py.globals.get("_runner") as PyProxy;
-  runner._set_figure_sink((png: string) => post({ type: "figure", png, target }));
+  runner._set_figure_sink((png: string) =>
+    post({ type: "figure", png, target })
+  );
   webview = py.pyimport("webview") as PyProxy;
-  webview._set_sink((window: number, title: string, html: string, width: number, height: number, methods: PyProxy) => {
-    post({ type: "window-open", window, title: String(title), html, width, height, methods: methods.toJs() as string[] });
-    methods.destroy();
-  });
+  webview._set_sink(
+    (
+      window: number,
+      title: string,
+      html: string,
+      width: number,
+      height: number,
+      methods: PyProxy,
+    ) => {
+      post({
+        type: "window-open",
+        window,
+        title: String(title),
+        html,
+        width,
+        height,
+        methods: methods.toJs() as string[],
+      });
+      methods.destroy();
+    },
+  );
 
   const all = versions(REPORTED);
   const packages: Record<string, string> = {
@@ -251,7 +293,10 @@ def _v(n):
         return None
 {n: _v(n) for n in ${JSON.stringify(names)}}
 `);
-  const all = result.toJs({ dict_converter: Object.fromEntries }) as Record<string, string | null>;
+  const all = result.toJs({ dict_converter: Object.fromEntries }) as Record<
+    string,
+    string | null
+  >;
   result.destroy();
   return all;
 }
@@ -272,7 +317,10 @@ async function install(names: string[]) {
   ];
   const noDeps = fromPypi.filter((n) => spec(n)?.nodeps).map(req);
   const constraints = names.flatMap((n) => spec(n)?.constraints ?? []);
-  const runtime = [...fromPyodide, ...names.flatMap((n) => spec(n)?.needs ?? [])];
+  const runtime = [
+    ...fromPyodide,
+    ...names.flatMap((n) => spec(n)?.needs ?? []),
+  ];
   const quiet = { messageCallback: () => {}, errorCallback: () => {} };
   installing++;
   try {
@@ -280,8 +328,18 @@ async function install(names: string[]) {
     if (fromPypi.length) {
       const micropip = py!.pyimport("micropip");
       try {
-        if (withDeps.length) await micropip.install.callKwargs(withDeps, { verbose: false, constraints });
-        if (noDeps.length) await micropip.install.callKwargs(noDeps, { deps: false, verbose: false });
+        if (withDeps.length) {
+          await micropip.install.callKwargs(withDeps, {
+            verbose: false,
+            constraints,
+          });
+        }
+        if (noDeps.length) {
+          await micropip.install.callKwargs(noDeps, {
+            deps: false,
+            verbose: false,
+          });
+        }
       } finally {
         micropip.destroy();
       }
@@ -302,17 +360,30 @@ async function install(names: string[]) {
 /** Adds an optional package, after any install already running, and reports its state. */
 function installTool(tool: string) {
   const state = tools.get(tool);
-  if (!OPTIONAL.some((p) => p.name === tool) || state === "installed" || state === "installing") return background;
+  if (
+    !OPTIONAL.some((p) => p.name === tool) || state === "installed" ||
+    state === "installing"
+  ) return background;
   tools.set(tool, "installing");
   post({ type: "tool", tool, state: "installing" });
   background = background.then(async () => {
     try {
       await install([tool]);
       tools.set(tool, "installed");
-      post({ type: "tool", tool, state: "installed", version: versions([tool])[tool] ?? undefined });
+      post({
+        type: "tool",
+        tool,
+        state: "installed",
+        version: versions([tool])[tool] ?? undefined,
+      });
     } catch (err) {
       tools.set(tool, "failed");
-      post({ type: "tool", tool, state: "failed", error: String(err).trim().split("\n").pop() });
+      post({
+        type: "tool",
+        tool,
+        state: "failed",
+        error: String(err).trim().split("\n").pop(),
+      });
     }
   });
   return background;
@@ -327,7 +398,9 @@ async function format(id: number, code: string, lineLength: number) {
       const result = runner._format(code, lineLength);
       const [ok, text] = result.toJs() as [boolean, string];
       result.destroy();
-      reply = ok ? { ok, code: text, error: "" } : { ok, code: "", error: text };
+      reply = ok
+        ? { ok, code: text, error: "" }
+        : { ok, code: "", error: text };
     } catch (err) {
       reply.error = `Can't format: ${String(err).trim().split("\n").pop()}`;
     }
@@ -342,14 +415,20 @@ async function hintMissing(sources: string[], kind: Target) {
   if (used.some((n) => tools.get(n) === "installing")) await background;
   const missing = used.filter((n) => !installed.has(n));
   if (missing.length) {
-    post({ type: "info", text: `[${missing.join(", ")} isn't added yet: add it in Packages]\n`, target: kind });
+    post({
+      type: "info",
+      text: `[${missing.join(", ")} isn't added yet: add it in Packages]\n`,
+      target: kind,
+    });
   }
 }
 
 /** Project .py sources, scanned for on-demand imports. */
 const pythonSources = (files: ProjectFiles) =>
   Object.entries(files.files)
-    .filter(([path, content]) => path.endsWith(".py") && typeof content === "string")
+    .filter(([path, content]) =>
+      path.endsWith(".py") && typeof content === "string"
+    )
     .map(([, content]) => content as string);
 
 /** Runs a script or console input; both report the files they changed. */
@@ -389,10 +468,23 @@ function execute(
     pyFiles.destroy();
     pyDirs.destroy();
   }
-  post({ type: "done", id, ok, ms: performance.now() - started, changed, target: kind });
+  post({
+    type: "done",
+    id,
+    ok,
+    ms: performance.now() - started,
+    changed,
+    target: kind,
+  });
 }
 
-function complete(id: number, code: string, line: number, column: number, entry: string) {
+function complete(
+  id: number,
+  code: string,
+  line: number,
+  column: number,
+  entry: string,
+) {
   let items: Completion[] = [];
   if (runner) {
     try {
@@ -416,10 +508,22 @@ ctx.onmessage = async (event: MessageEvent<ToWorker>) => {
     }
   } else if (msg.type === "run") {
     await hintMissing(pythonSources(msg.files), "run");
-    execute(msg.id, "run", (f, d) => runner!._run(msg.entry, f, d), msg.files, msg.columns);
+    execute(
+      msg.id,
+      "run",
+      (f, d) => runner!._run(msg.entry, f, d),
+      msg.files,
+      msg.columns,
+    );
   } else if (msg.type === "console") {
     await hintMissing([msg.source, ...pythonSources(msg.files)], "console");
-    execute(msg.id, "console", (f, d) => runner!._console(msg.source, f, d), msg.files, msg.columns);
+    execute(
+      msg.id,
+      "console",
+      (f, d) => runner!._console(msg.source, f, d),
+      msg.files,
+      msg.columns,
+    );
   } else if (msg.type === "sync") {
     // Keep the project on disk current so autocomplete sees other files' latest code.
     if (py && runner) {
@@ -441,7 +545,12 @@ ctx.onmessage = async (event: MessageEvent<ToWorker>) => {
   } else if (msg.type === "console-reset") {
     runner?._console_reset();
   } else if (msg.type === "is-complete") {
-    const status = runner ? (runner._is_complete(msg.source) as "complete" | "incomplete" | "invalid") : "complete";
+    const status = runner
+      ? (runner._is_complete(msg.source) as
+        | "complete"
+        | "incomplete"
+        | "invalid")
+      : "complete";
     post({ type: "is-complete", id: msg.id, status });
   } else if (msg.type === "complete") {
     complete(msg.id, msg.code, msg.line, msg.column, msg.entry);

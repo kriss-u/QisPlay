@@ -6,7 +6,7 @@ Included on startup
 ===================
 
 - numpy, scipy and matplotlib
-- **qiskit** 2.6.2 and **qiskit-aer** 0.18.4
+- **qiskit** and **qiskit-aer**
 - rustworkx, dill, stevedore, pylatexenc and the rest of Qiskit's dependencies
 
 Optional packages

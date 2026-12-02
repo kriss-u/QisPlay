@@ -50,8 +50,8 @@ Where to go next
 What's included
 ===============
 
-- **Python 3.14** with numpy, scipy, matplotlib, **Qiskit 2.6** and **Qiskit Aer 0.18**
-  ready on startup.
+- **Python** with numpy, scipy, matplotlib, **Qiskit** and **Qiskit Aer** ready on
+  startup.
 - **An editor** that feels like VS Code: its colors, shortcuts, command palette and
   autocompletion with auto-imports.
 - **A console** with a persistent namespace, plus a **Figures** tab for plots.

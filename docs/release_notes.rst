@@ -5,6 +5,12 @@ Release notes
 QisPlay is a website, so there are no versions to install: the site always runs the
 latest release. These notes list the changes users see.
 
+December 2026
+=============
+
+- **QisDebug 1.4.0**: expectations and ``qisdebug show --at`` can name a function
+  (``main.py:prepare``) as well as a line.
+
 November 2026
 =============
 

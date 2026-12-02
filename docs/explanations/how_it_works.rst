@@ -7,7 +7,7 @@ Python in the browser
 
 Most online Python tools send your code to a server, run it there and send back the
 output. QisPlay doesn't. When you open the page, the browser downloads a complete
-Python 3.14 together with Qiskit, Qiskit Aer, numpy, scipy and matplotlib, and runs
+Python together with Qiskit, Qiskit Aer, numpy, scipy and matplotlib, and runs
 them in a background thread of the tab. Your code never leaves your computer.
 
 That has a few consequences:
