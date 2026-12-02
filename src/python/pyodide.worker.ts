@@ -13,6 +13,8 @@ import type {
 } from "./protocol";
 import bootstrap from "./bootstrap.py?raw";
 import webviewShim from "./webview.py?raw";
+import figuresBackend from "./figures.py?raw";
+import { OPTIONAL, PYODIDE_PACKAGES, type Locked, type OptionalLock } from "./packageSpecs";
 
 // The app is type-checked against the DOM lib, so describe the worker scope locally.
 const ctx = self as unknown as {
@@ -26,17 +28,6 @@ const PYODIDE_URL = `${BASE}pyodide/`;
 // Must match the installed `pyodide` npm version so the wheel ABI lines up.
 const PACKAGE_CDN = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/";
 
-// Shipped in the Pyodide distribution. libopenblas is the BLAS/LAPACK that the
-// qiskit-aer wheel is dynamically linked against.
-// jedi powers editor autocompletion.
-const PYODIDE_PACKAGES = [
-  "micropip",
-  "numpy",
-  "scipy",
-  "matplotlib",
-  "libopenblas",
-  "jedi",
-];
 // Qiskit and Aer have no PyPI wasm wheels, so they are cross-compiled into public/wheels.
 // Everything else the core needs from PyPI (rustworkx, dill, stevedore, pylatexenc and
 // typing-extensions 4.16, which pydantic needs and micropip can't upgrade to once Pyodide's
@@ -46,69 +37,6 @@ const LOCAL_PACKAGES = ["qiskit", "qiskit_aer"];
 // What the Packages panel lists as included. Their dependencies stay out of it.
 const REPORTED = ["numpy", "scipy", "matplotlib", ...LOCAL_PACKAGES];
 
-/**
- * Optional packages: the user adds them in the Packages panel (the UI side is
- * src/python/optionalPackages.ts) and the ones still added install in the
- * background on each start. A run that uses one that isn't in gets a hint.
- * `uses` spots a package in project code.
- *
- * `pyodide`: ships with the runtime. `needs`: runtime packages to load first,
- * quietly; list any that its PyPI install would otherwise pull from Pyodide.
- * `nodeps`: install from PyPI without its declared dependencies. `pypi`:
- * requirements to install from PyPI (with their dependencies) alongside it.
- * `pin`: the requirement to install it by, when it must be one version.
- * `constraints`: version limits for its dependencies (micropip's constraints).
- */
-type Optional = {
-  name: string;
-  uses: RegExp;
-  pyodide?: boolean;
-  needs?: string[];
-  nodeps?: boolean;
-  pypi?: string[];
-  pin?: string;
-  constraints?: string[];
-};
-const OPTIONAL: Optional[] = [
-  { name: "sympy", uses: /\bsympy\b/, pyodide: true },
-  { name: "qiskit-algorithms", uses: /\bqiskit_algorithms\b/ }, // VQE, QAOA, Grover, optimizers
-  // Only qasm3.load/loads need it; qasm3.dumps and loads_experimental are built in.
-  {
-    name: "qiskit-qasm3-import",
-    uses: /\bqasm3\.loads?\b|\bqiskit_qasm3_import\b/,
-  },
-  { name: "pandas", uses: /\bpandas\b/, pyodide: true },
-  // Fake backends and local-mode primitives work offline. IBM's cloud APIs
-  // send no CORS headers, so QiskitRuntimeService can't reach them from here.
-  {
-    name: "qiskit-ibm-runtime",
-    uses: /\bqiskit_ibm_runtime\b/,
-    needs: ["requests", "cryptography", "orjson", "annotated-types"],
-    // ibm-cloud-sdk-core 3.28.1+ needs python-dateutil 3, but matplotlib has
-    // already loaded Pyodide's 2.9, which micropip can't replace. Its users
-    // here (ibm-platform-services 0.77.2+) are held back until Pyodide ships 3.
-    constraints: ["ibm-cloud-sdk-core<3.28.1", "ibm-platform-services<0.77.2"],
-  },
-  // qisdebug.start() / end() record a run and print its findings; with
-  // view="gui" its window opens in a dialog (pygments colours its source pane).
-  // It would analyse and show runs in child processes, so _patch_qisdebug in
-  // bootstrap.py does both here. That patches its internals, hence the pin.
-  // The terminal view (textual) can't run here. pydantic comes from PyPI:
-  // qiskit-ibm-runtime rejects Pyodide's 2.12.
-  {
-    name: "qisdebug",
-    uses: /\bqisdebug\b/,
-    needs: ["rich", "pygments", "annotated-types"],
-    nodeps: true,
-    pypi: ["pydantic>=2.13"],
-    pin: "qisdebug==1.4.0",
-  },
-  // The formatter, not something project code imports.
-  { name: "black", uses: /(?!)/ },
-  // ic() prints the expression and its value; it reads the script's source via
-  // executing, which works because runs are compiled from real files.
-  { name: "icecream", uses: /\bicecream\b/, needs: ["pygments"] },
-];
 const installed = new Set<string>();
 const tools = new Map<string, "installing" | "installed" | "failed">();
 let background: Promise<void> = Promise.resolve();
@@ -238,6 +166,7 @@ async function init(buffer?: SharedArrayBuffer) {
   py.FS.mkdirTree("/opt/qisplay");
   py.FS.writeFile("/opt/qisplay/_runner.py", bootstrap);
   py.FS.writeFile("/opt/qisplay/webview.py", webviewShim);
+  py.FS.writeFile("/opt/qisplay/_figures.py", figuresBackend);
   py.runPython(`
 import sys
 sys.path.insert(0, "/opt/qisplay")
@@ -280,6 +209,25 @@ import _runner
     else missing.push(name);
   }
   post({ type: "ready", packages, missing });
+  void warmUp();
+}
+
+const tick = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/**
+ * Imports matplotlib and Qiskit after "ready", so the first run and plot don't
+ * wait for them. Each import blocks the worker for a second or two, so it goes
+ * one module per task, after any package install (the optional packages are
+ * sent right after "ready"), letting messages in between. A run that comes in
+ * meanwhile waits for at most the import under way.
+ */
+async function warmUp() {
+  await tick(300);
+  for (let i = 0;; i++) {
+    await background;
+    await tick();
+    if (!runner?._warm_up(i)) return;
+  }
 }
 
 /** Installed versions by distribution name (null if missing). */
@@ -306,8 +254,43 @@ def _v(n):
  * progress to stdout (even with micropip's verbose=False), which would land in
  * the user's output, so its packages go through loadPackage with messages off.
  */
-async function install(names: string[]) {
+let lock: Promise<OptionalLock | null> | undefined;
+
+/** public/wheels/optional-lock.json, or null when it can't be read (then PyPI resolves). */
+function optionalLock(): Promise<OptionalLock | null> {
+  lock ??= fetch(`${BASE}wheels/optional-lock.json`, { cache: "no-cache" })
+    .then((res) => (res.ok ? (res.json() as Promise<OptionalLock>) : null))
+    .catch(() => null);
+  return lock;
+}
+
+/**
+ * Installs locked packages: loads the Pyodide packages they need, then their
+ * exact PyPI wheels without dependency resolution, skipping any already in.
+ */
+async function installLocked(entries: Locked[]) {
+  const quiet = { messageCallback: () => {}, errorCallback: () => {} };
+  const runtime = [...new Set(entries.flatMap((e) => e.pyodide))];
+  if (runtime.length) await py!.loadPackage(runtime, quiet);
+  const wheels = new Map(entries.flatMap((e) => e.pypi).map((w) => [w.name, w]));
+  const have = versions([...wheels.keys()]);
+  const urls = [...wheels.values()].filter((w) => have[w.name] !== w.version).map((w) => w.url);
+  if (!urls.length) return;
+  const micropip = py!.pyimport("micropip");
+  try {
+    await micropip.install.callKwargs(urls, { deps: false, verbose: false });
+  } finally {
+    micropip.destroy();
+  }
+}
+
+async function install(all: string[]) {
   const spec = (n: string) => OPTIONAL.find((p) => p.name === n);
+  const locked = (await optionalLock())?.packages ?? {};
+  // Packages in the lock install from it; the rest (none, unless the lock is
+  // stale or missing) resolve against PyPI as below.
+  const lockedNames = all.filter((n) => !spec(n)?.pyodide && locked[n]);
+  const names = all.filter((n) => !lockedNames.includes(n));
   const fromPyodide = names.filter((n) => spec(n)?.pyodide);
   const fromPypi = names.filter((n) => !fromPyodide.includes(n));
   const req = (n: string) => spec(n)?.pin ?? n;
@@ -324,6 +307,7 @@ async function install(names: string[]) {
   const quiet = { messageCallback: () => {}, errorCallback: () => {} };
   installing++;
   try {
+    if (lockedNames.length) await installLocked(lockedNames.map((n) => locked[n]));
     if (runtime.length) await py!.loadPackage(runtime, quiet);
     if (fromPypi.length) {
       const micropip = py!.pyimport("micropip");
@@ -347,12 +331,12 @@ async function install(names: string[]) {
   } finally {
     installing--;
   }
-  const found = versions(names);
-  const failed = names.filter((n) => !found[n]);
+  const found = versions(all);
+  const failed = all.filter((n) => !found[n]);
   if (failed.length) throw new Error(`not available: ${failed.join(", ")}`);
-  names.forEach((n) => installed.add(n));
-  if (names.includes("qiskit-ibm-runtime")) runner?._patch_ibm_runtime();
-  if (names.includes("qisdebug")) runner?._patch_qisdebug();
+  all.forEach((n) => installed.add(n));
+  if (all.includes("qiskit-ibm-runtime")) runner?._patch_ibm_runtime();
+  if (all.includes("qisdebug")) runner?._patch_qisdebug();
   runner?._invalidate_index(); // so auto-import offers their names
   post({ type: "installed", packages: found as Record<string, string> });
 }

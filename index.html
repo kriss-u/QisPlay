@@ -26,21 +26,133 @@
         if (typeof z === "number" && z !== 1 && z >= 0.5 && z <= 2) document.documentElement.style.fontSize = z * 100 + "%";
       } catch (e) {}
     </script>
+    <style>
+      #splash {
+        position: fixed;
+        inset: 0;
+        z-index: 2147483647;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 24px;
+        text-align: center;
+        font-family: system-ui, sans-serif;
+        background: #ffffff;
+        color: #1f1f1f;
+        transition: opacity 0.45s ease, visibility 0.45s;
+      }
+      .dark #splash {
+        background: #1e1e1e;
+        color: #cccccc;
+      }
+      #splash h1 {
+        margin: 18px 0 0;
+        font-size: 1.6rem;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+      }
+      #splash p {
+        margin: 0;
+        opacity: 0.6;
+      }
+      #splash .qp-orb {
+        border-radius: 25px;
+        animation: qp-breathe 2.4s ease-in-out infinite;
+        transition: transform 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      @keyframes qp-breathe {
+        0%, 100% { box-shadow: 0 0 0 0 rgba(124, 58, 237, 0.35); }
+        50% { box-shadow: 0 0 0 14px rgba(124, 58, 237, 0); }
+      }
+      /* main.tsx adds this once the app has mounted. */
+      #splash.qp-leave {
+        opacity: 0;
+        visibility: hidden;
+      }
+      #splash.qp-leave .qp-orb {
+        transform: scale(1.6);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #splash .qp-orb { animation: none; }
+        #splash, #splash .qp-orb { transition-duration: 0.01s; }
+      }
+    </style>
   </head>
   <body>
-    <div id="root">
-      <!-- Crawler-readable content and loading splash; React replaces it on mount. -->
-      <main style="display:flex;min-height:100vh;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;font-family:system-ui,sans-serif;line-height:1.5">
-        <img src="/logo.svg" alt="" width="64" height="64" />
-        <h1 style="margin:0;font-size:1.5rem">QisPlay: Python &amp; Qiskit playground in your browser</h1>
-        <p style="margin:0;max-width:34rem;opacity:.75">
-          Write and run Python, Qiskit and Qiskit Aer quantum circuits with a VS Code-style
-          editor, file explorer, console and plots. Free, no install, no account. Your
-          projects stay in your browser.
-        </p>
-        <noscript><p>QisPlay needs JavaScript enabled to run.</p></noscript>
-      </main>
+    <!--
+      Loading splash, shown until the app mounts; then main.tsx fades it out
+      (hideSplash). It sits outside #root so the fade can run over the app. The
+      logo's Bloch-sphere state vector spirals from pole to pole as it precesses,
+      like a driven qubit, leaving a fading trail.
+    -->
+    <div id="splash" role="status" aria-live="polite">
+      <svg class="qp-orb" viewBox="0 0 64 64" width="112" height="112" aria-hidden="true">
+        <defs>
+          <linearGradient id="qp-splash-bg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#4f46e5" />
+            <stop offset="1" stop-color="#7c3aed" />
+          </linearGradient>
+        </defs>
+        <rect width="64" height="64" rx="14" fill="url(#qp-splash-bg)" />
+        <circle cx="32" cy="32" r="19" fill="none" stroke="#fff" stroke-width="3" />
+        <path d="M13 32a19 6.5 0 0 1 38 0" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2" stroke-dasharray="3 3" />
+        <path d="M13 32a19 6.5 0 0 0 38 0" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="2" />
+        <g id="qp-trail" fill="#5eead4"></g>
+        <line id="qp-vec" x1="32" y1="32" x2="43.5" y2="18.5" stroke="#5eead4" stroke-width="3.5" stroke-linecap="round" />
+        <circle id="qp-tip" cx="44" cy="18" r="4.5" fill="#5eead4" />
+        <circle cx="32" cy="32" r="2.5" fill="#fff" />
+      </svg>
+      <h1>QisPlay</h1>
+      <p>Python &amp; Qiskit in your browser</p>
+      <noscript><p>QisPlay needs JavaScript to run.</p></noscript>
     </div>
+    <div id="root"></div>
+    <script>
+      // Animates the splash's state vector until the splash is removed.
+      (function () {
+        var vec = document.getElementById("qp-vec");
+        var tip = document.getElementById("qp-tip");
+        var trail = document.getElementById("qp-trail");
+        if (!vec || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        var R = 19, TILT = 6.5 / 19, dots = [], t0 = performance.now();
+        for (var i = 0; i < 22; i++) {
+          var d = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+          d.setAttribute("r", "1.5");
+          trail.appendChild(d);
+          dots.push(d);
+        }
+        var past = [];
+        function frame(now) {
+          if (!document.contains(vec)) return;
+          var t = (now - t0) / 1000;
+          var theta = Math.PI / 2 - (Math.PI / 2 - 0.3) * Math.cos(t * 0.9); // pole to pole
+          var phi = t * 4.2; // precession
+          var x = 32 + R * Math.sin(theta) * Math.cos(phi);
+          var back = Math.sin(phi) > 0; // the far side of the sphere
+          var y = 32 - R * Math.cos(theta) - R * TILT * Math.sin(theta) * Math.sin(phi);
+          var ex = 32 + (x - 32) * 0.92, ey = 32 + (y - 32) * 0.92;
+          vec.setAttribute("x2", ex.toFixed(2));
+          vec.setAttribute("y2", ey.toFixed(2));
+          vec.setAttribute("stroke-opacity", back ? ".55" : "1");
+          tip.setAttribute("cx", x.toFixed(2));
+          tip.setAttribute("cy", y.toFixed(2));
+          tip.setAttribute("r", back ? "3.6" : "4.5");
+          past.unshift([x, y]);
+          if (past.length > dots.length * 2) past.length = dots.length * 2;
+          for (var k = 0; k < dots.length; k++) {
+            var p = past[k * 2];
+            if (!p) break;
+            dots[k].setAttribute("cx", p[0].toFixed(2));
+            dots[k].setAttribute("cy", p[1].toFixed(2));
+            dots[k].setAttribute("fill-opacity", (0.55 * (1 - k / dots.length)).toFixed(2));
+          }
+          requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

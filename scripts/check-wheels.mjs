@@ -44,6 +44,26 @@ else if (declaredPins.join("\n") !== expectedPins.join("\n")) {
   );
 }
 
+// optional-lock.json (scripts/lock-packages.mjs) must cover every optional package
+// that installs from PyPI, for this Pyodide, at any version the worker pins.
+const { OPTIONAL } = await import("../src/python/packageSpecs.ts");
+const lockFile = join(wheelsDir, "optional-lock.json");
+const lock = existsSync(lockFile) ? JSON.parse(readFileSync(lockFile, "utf8")) : null;
+const relock = "; run npm run lock:packages";
+if (!lock) errors.push(`public/wheels/optional-lock.json is missing${relock}`);
+else {
+  for (const p of OPTIONAL.filter((p) => !p.pyodide)) {
+    const entry = lock.packages?.[p.name];
+    if (!entry) {
+      errors.push(`optional-lock.json has no ${p.name}${relock}`);
+      continue;
+    }
+    const [, pinned] = p.pin?.split("==") ?? [];
+    const locked = entry.pypi.find((w) => w.name === p.name)?.version;
+    if (pinned && locked !== pinned) errors.push(`optional-lock.json has ${p.name} ${locked}, but the worker pins ${pinned}${relock}`);
+  }
+}
+
 const installed = JSON.parse(readFileSync(join(root, "node_modules", "pyodide", "package.json"), "utf8")).version;
 const pins = {
   "node_modules/pyodide": installed,
@@ -54,6 +74,7 @@ const pins = {
     /^PYODIDE_VERSION=([\d.]+)/m,
   )?.[1],
 };
+if (lock && lock.pyodide !== installed) errors.push(`optional-lock.json was made for Pyodide ${lock.pyodide}, not ${installed}${relock}`);
 if (new Set(Object.values(pins)).size !== 1) {
   errors.push(`Pyodide versions differ: ${Object.entries(pins).map(([k, v]) => `${k} = ${v ?? "not found"}`).join("; ")}`);
 }
@@ -62,4 +83,4 @@ if (errors.length) {
   console.error(`check-wheels: ${errors.length} problem(s)\n- ${errors.join("\n- ")}`);
   process.exit(1);
 }
-console.log(`checked ${manifest.wheels.length} wheels and the Pyodide version (${installed})`);
+console.log(`checked ${manifest.wheels.length} wheels, the optional-package lock and the Pyodide version (${installed})`);

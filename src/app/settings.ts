@@ -25,7 +25,7 @@ export const DEFAULT_SETTINGS: Settings = {
   formatOnSave: false,
   formatOnRun: false,
   lineLength: 88,
-  extraPackages: [],
+  extraPackages: ["qiskit-ibm-runtime"],
 };
 
 export const ZOOM = { min: 0.5, max: 2, step: 0.1 };

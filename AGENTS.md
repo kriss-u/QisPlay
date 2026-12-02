@@ -53,8 +53,8 @@ between them.
   follows the user-facing text rule.
 
 Versions change often, so keep them out of prose. Name the file that pins a
-version (`package.json`, `build-wasm/build.sh`, `pin` in the worker's
-`OPTIONAL`) instead. `docs/release_notes.rst` is the exception, since it records
+version (`package.json`, `build-wasm/build.sh`, `pin` in
+`OPTIONAL`, `public/wheels/optional-lock.json`) instead. `docs/release_notes.rst` is the exception, since it records
 versions as they ship.
 
 ## Invariants
@@ -75,8 +75,10 @@ versions as they ship.
   wheel hashes, that `public/wheels/requirements.txt` (the Qiskit pins the
   Qiskit Ecosystem reads; build.sh writes it) matches the manifest, and that the
   Pyodide version agrees in `package.json`'s install, `PACKAGE_CDN` and
-  `build.sh`. `OPTIONAL` packages (qiskit-algorithms, qiskit-qasm3-import,
-  qiskit-ibm-runtime, pandas, sympy, qisdebug, black) are opt-in: the Packages
+  `build.sh`. `OPTIONAL` packages (in `src/python/packageSpecs.ts`:
+  qiskit-algorithms, qiskit-qasm3-import, qiskit-ibm-runtime, pandas, sympy,
+  qisdebug, black, icecream) are opt-in, except that a first visit starts with
+  qiskit-ibm-runtime (`DEFAULT_SETTINGS.extraPackages`): the Packages
   panel (`optionalPackages.ts`, `settings.extraPackages`) sends `install-tool`,
   and the added ones install after "ready". A run that uses one that isn't added
   only gets a hint. Black powers Format document (`format` message, `_format` in
@@ -87,7 +89,15 @@ versions as they ship.
   `OPTIONAL` entry's `constraints` go to micropip: qiskit-ibm-runtime holds back
   ibm-cloud-sdk-core/ibm-platform-services, whose new releases need a newer
   python-dateutil than the one matplotlib has already loaded from Pyodide (a
-  loaded package can't be upgraded). `QiskitRuntimeService` is patched to raise,
+  loaded package can't be upgraded). **Lock:** the PyPI ones install from
+  `public/wheels/optional-lock.json` (exact wheel URLs plus the Pyodide packages
+  they need, installed with `deps=False`), so adding one never queries PyPI's
+  index. `npm run lock:packages` (`scripts/lock-packages.mjs`) regenerates it by
+  installing each the way `needs`/`pypi`/`pin`/`constraints` describe; run it
+  after changing an `OPTIONAL` entry or bumping Pyodide. `check-wheels.mjs`
+  fails when it's missing an entry, made for another Pyodide, or off a `pin`.
+  Without an entry, install() falls back to resolving on PyPI.
+  `QiskitRuntimeService` is patched to raise,
   since IBM's APIs send no CORS headers. It then handles `run` / `console` /
   `complete` / `is-complete` messages. Output messages carry a `target` (`run`
   or `console`).
@@ -97,7 +107,12 @@ versions as they ship.
   - **Runs:** `_run` uses a fresh namespace; `_console` uses a persistent one.
   - **Changed files:** returns the files the code wrote.
   - **Tracebacks:** hides runner frames.
-  - **Figures:** sends figures as PNGs.
+  - **Figures:** sends figures as PNGs. matplotlib isn't imported at startup
+    (it takes about 2.5 s): its backend is `figures.py` (`module://_figures`), and
+    `_patch_show` also patches `plt.show` for code that switches to Agg itself.
+  - **Warm-up:** after "ready" the worker's `warmUp()` imports matplotlib.pyplot,
+    qiskit and qiskit_aer (`_WARM_UP`), one per task and after any install, so
+    "ready" comes about 2.5 s sooner and the first run skips `import qiskit`.
   - **Completions:** `_complete` uses Jedi plus auto-import candidates.
     - **Library index:** built lazily on the first completion from
       `_INDEX_MODULES`.
@@ -126,7 +141,7 @@ versions as they ship.
   each command (`--baseline` sets a variable). The header's Debug menu and the
   palette's `QisDebug: …` commands come from `DEBUG_ACTIONS`
   (`src/python/qisdebugActions.ts`) and just submit those lines. **Upgrading
-  it:** bump the `pin`, then diff the old and new wheels for the functions the
+  it:** bump the `pin` and run `npm run lock:packages`, then diff the old and new wheels for the functions the
   patches wrap (`session.stop`, `viewer.open_view`/`rerun_refusal`,
   `cli.main.startup_hook_fires`/`_run_script`, `_startup._main`). Then run a
   script with `qisdebug.start(view="gui")` and every Debug menu action in the
@@ -152,6 +167,10 @@ versions as they ship.
   merge). The gallery is `TemplateGallery.tsx`; `?collection=` / `?template=`
   open it and `?templates=<ref>` previews a commit. The templates repo lives at
   `../qisplay-templates`.
+
+- **Splash:** `index.html` has a loading splash (`#splash`, outside `#root`) whose
+  Bloch-sphere vector is animated by an inline script; `hideSplash()` in
+  `src/main.tsx` fades it out after the app paints. Keep its text short.
 
 - **SEO:** `vite-seo.ts` injects meta/JSON-LD/GA4 and emits sitemap.xml +
   robots.txt; copy comes from `src/app/brand.ts`. Use `%APP_TITLE%` /

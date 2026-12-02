@@ -11,7 +11,10 @@ function sanitize(s: Partial<Settings>): Settings {
     formatOnSave: s.formatOnSave === true,
     formatOnRun: s.formatOnRun === true,
     lineLength: clamp(Math.round(num(s.lineLength, DEFAULT_SETTINGS.lineLength)), 40, 200),
-    extraPackages: Array.isArray(s.extraPackages) ? [...new Set(s.extraPackages.filter((t) => typeof t === "string"))] : [],
+    // A first visit starts with the default packages; after that, the user's own list.
+    extraPackages: Array.isArray(s.extraPackages)
+      ? [...new Set(s.extraPackages.filter((t) => typeof t === "string"))]
+      : DEFAULT_SETTINGS.extraPackages,
   };
 }
 

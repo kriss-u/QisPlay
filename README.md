@@ -21,10 +21,10 @@ the browser tab, and your projects are saved in the browser's own storage.
   up in the project.
 - **Projects:** folders, `.zip` download and upload, and starter templates such
   as course labs.
-- **Packages:** numpy, scipy, matplotlib, Qiskit and Qiskit Aer are ready on
-  startup. You can add more from the Packages panel: qiskit-algorithms,
-  qiskit-ibm-runtime (fake backends and local primitives), qiskit-qasm3-import,
-  pandas, sympy, the Black formatter and icecream. The panel can also save a
+- **Packages:** numpy, scipy, matplotlib, Qiskit, Qiskit Aer and
+  qiskit-ibm-runtime (fake backends and local primitives) are there from the
+  start. You can add more from the Packages panel: qiskit-algorithms,
+  qiskit-qasm3-import, pandas, sympy, the Black formatter and icecream. The panel can also save a
   `requirements.txt` for running the project on your own machine.
 - **[QisDebug](https://github.com/kriss-u/QisDebug):** finds bugs in your
   circuits. Add it and a Debug menu appears next to Run; its commands also work

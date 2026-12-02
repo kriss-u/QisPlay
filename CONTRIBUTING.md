@@ -18,6 +18,20 @@ npx oxlint         # lint (about 6 known, harmless warnings)
 
 Rebuilding the Qiskit wheels needs more; see [Qiskit wheels](#qiskit-wheels).
 
+## Optional packages
+
+The packages people add in the Packages panel are defined in
+`src/python/packageSpecs.ts`. Those from PyPI install from exact wheels listed in
+`public/wheels/optional-lock.json`, so a new upstream release can't break them and
+adding one doesn't wait on PyPI's index. After changing a package there, or upgrading
+Pyodide, regenerate the lock and commit it:
+
+```sh
+npm run lock:packages   # a few minutes
+```
+
+`npm run dev` and `npm run build` fail if the lock is out of date.
+
 ## How it works
 
 QisPlay is a static React site with no backend. Python is

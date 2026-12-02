@@ -11,7 +11,8 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "build:wasm": "build-wasm/build.sh"
+    "build:wasm": "build-wasm/build.sh",
+    "lock:packages": "node scripts/lock-packages.mjs"
   },
   "dependencies": {
     "@chakra-ui/react": "^3.37.0",

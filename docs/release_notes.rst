@@ -8,6 +8,11 @@ latest release. These notes list the changes users see.
 December 2026
 =============
 
+- **Faster start**: Python is ready to run about 2.5 seconds sooner, and the first
+  run no longer waits for Qiskit to import.
+- **qiskit-ibm-runtime** is added for new visitors from the start.
+- **Optional packages install faster** and from fixed versions, so a new release
+  elsewhere can't break them.
 - **QisDebug 1.4.0**: expectations and ``qisdebug show --at`` can name a function
   (``main.py:prepare``) as well as a line.
 

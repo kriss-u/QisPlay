@@ -1,21 +1,22 @@
 # Runs once inside Pyodide after the packages are loaded.
-# Sets matplotlib up for a headless worker and routes figures to the UI.
+# Routes matplotlib figures to the UI. matplotlib isn't imported here: importing
+# it takes seconds, so the worker warms it up after Python is ready (_warm_up),
+# and its backend is _figures.py, whose show() sends the figures.
 import base64
 import io
 import os
+import sys
 
-os.environ["MPLBACKEND"] = "Agg"
-
-import matplotlib
-
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
+os.environ["MPLBACKEND"] = "module://_figures"
 
 _emit_figure = None
 
 
 def _flush_figures():
     """Send every open figure to the UI as a PNG, then close them."""
+    plt = sys.modules.get("matplotlib.pyplot")
+    if plt is None:
+        return  # nothing imported matplotlib, so there are no figures
     for num in plt.get_fignums():
         fig = plt.figure(num)
         buf = io.BytesIO()
@@ -29,12 +30,34 @@ def _show(*args, **kwargs):
     _flush_figures()
 
 
-plt.show = _show
+def _patch_show():
+    """Make plt.show() send figures even after the code picks another backend
+    (matplotlib.use("Agg") is common in scripts). Needs pyplot imported."""
+    plt = sys.modules.get("matplotlib.pyplot")
+    if plt is not None and plt.show is not _show:
+        plt.show = _show
 
 
 def _set_figure_sink(fn):
     global _emit_figure
     _emit_figure = fn
+
+
+# Imported after Python reports ready, a module at a time, so the first run
+# and the first plot don't pay for these imports.
+_WARM_UP = ["matplotlib.pyplot", "qiskit", "qiskit_aer"]
+
+
+def _warm_up(i):
+    """Import the i-th module of _WARM_UP; False when there are no more."""
+    if i >= len(_WARM_UP):
+        return False
+    try:
+        __import__(_WARM_UP[i])
+    except Exception:
+        pass  # the run that imports it reports the error
+    _patch_show()
+    return True
 
 
 import builtins
@@ -171,6 +194,7 @@ def _execute(code_obj_fn, entry_dir, files, dirs, at_exit=None):
     before = _snapshot()
     ok = True
     error = None
+    _patch_show()
     try:
         try:
             code_obj_fn()

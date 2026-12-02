@@ -1,0 +1,207 @@
+{
+  "pyodide": "314.0.8",
+  "packages": {
+    "qiskit-algorithms": {
+      "pypi": [
+        {
+          "name": "qiskit-algorithms",
+          "version": "0.4.0",
+          "url": "https://files.pythonhosted.org/packages/3c/23/ab868be0ea11e0054ac4962d27f80cc064e007f8e34b7b61808a25227cca/qiskit_algorithms-0.4.0-py3-none-any.whl"
+        }
+      ],
+      "pyodide": []
+    },
+    "qiskit-qasm3-import": {
+      "pypi": [
+        {
+          "name": "antlr4-python3-runtime",
+          "version": "4.13.2",
+          "url": "https://files.pythonhosted.org/packages/89/03/a851e84fcbb85214dc637b6378121ef9a0dd61b4c65264675d8a5c9b1ae7/antlr4_python3_runtime-4.13.2-py3-none-any.whl"
+        },
+        {
+          "name": "openqasm3",
+          "version": "1.0.2",
+          "url": "https://files.pythonhosted.org/packages/cd/dc/a68f5266f933e4cc42c5eab5bd96155e38b2ace336934c486ab2a58230d8/openqasm3-1.0.2-py3-none-any.whl"
+        },
+        {
+          "name": "qiskit-qasm3-import",
+          "version": "0.6.0",
+          "url": "https://files.pythonhosted.org/packages/3e/7e/b8bbfbf1acfe0b40872727ef4741b54794beb65da34c4c327dc31a73d35d/qiskit_qasm3_import-0.6.0-py3-none-any.whl"
+        }
+      ],
+      "pyodide": []
+    },
+    "qiskit-ibm-runtime": {
+      "pypi": [
+        {
+          "name": "antlr4-python3-runtime",
+          "version": "4.13.2",
+          "url": "https://files.pythonhosted.org/packages/89/03/a851e84fcbb85214dc637b6378121ef9a0dd61b4c65264675d8a5c9b1ae7/antlr4_python3_runtime-4.13.2-py3-none-any.whl"
+        },
+        {
+          "name": "ibm-cloud-sdk-core",
+          "version": "3.28.0",
+          "url": "https://files.pythonhosted.org/packages/29/5b/1d4153cca3a910d8bc4b119f92ff9d0911e257d823a77a14551148b63ab4/ibm_cloud_sdk_core-3.28.0-py3-none-any.whl"
+        },
+        {
+          "name": "ibm-platform-services",
+          "version": "0.77.1",
+          "url": "https://files.pythonhosted.org/packages/9e/99/2eaa76acb5bbf1bcd3bbc21e8c9851ceac2b7fabc1f5b51c690325f5ea0c/ibm_platform_services-0.77.1-py3-none-any.whl"
+        },
+        {
+          "name": "ibm-quantum-schemas",
+          "version": "0.13.20261016",
+          "url": "https://files.pythonhosted.org/packages/ac/fb/02f6739f78510819aa6a561ee699456424312adf7b542e40bf4ac12c5949/ibm_quantum_schemas-0.13.20261016-py3-none-any.whl"
+        },
+        {
+          "name": "openqasm3",
+          "version": "1.0.2",
+          "url": "https://files.pythonhosted.org/packages/cd/dc/a68f5266f933e4cc42c5eab5bd96155e38b2ace336934c486ab2a58230d8/openqasm3-1.0.2-py3-none-any.whl"
+        },
+        {
+          "name": "pybase64",
+          "version": "1.5.2",
+          "url": "https://files.pythonhosted.org/packages/f4/a5/99c5aef1c039a4831de60154ca787ba97cbcbc0d3de29f725864328332e9/pybase64-1.5.2-cp314-cp314-pyemscripten_2026_0_wasm32.whl"
+        },
+        {
+          "name": "pydantic",
+          "version": "2.14.4",
+          "url": "https://files.pythonhosted.org/packages/8a/8c/824a686c4ba815ddb0722f9e66272088bccd4e1ae1d2f7015375e4a4fc7f/pydantic-2.14.4-py3-none-any.whl"
+        },
+        {
+          "name": "pydantic-core",
+          "version": "2.50.5",
+          "url": "https://files.pythonhosted.org/packages/83/47/375ab34f3907a0f40cebe2c3cea3e2c25dcf58e0f591991b85604b7258fc/pydantic_core-2.50.5-cp314-cp314-pyemscripten_2026_0_wasm32.whl"
+        },
+        {
+          "name": "pyjwt",
+          "version": "2.15.1",
+          "url": "https://files.pythonhosted.org/packages/50/ca/44de4e75f8aadc457f0634be3b542815078ded46dca30efb960edeecad6e/pyjwt-2.15.1-py3-none-any.whl"
+        },
+        {
+          "name": "pyspnego",
+          "version": "0.12.4",
+          "url": "https://files.pythonhosted.org/packages/eb/4e/f6c1bb147890f246c3a24ce836be4f6cfc44fd7be08e0a229e3a1c08b560/pyspnego-0.12.4-py3-none-any.whl"
+        },
+        {
+          "name": "qiskit-ibm-runtime",
+          "version": "0.52.1",
+          "url": "https://files.pythonhosted.org/packages/2e/a8/9435b50112882613431152eb99cd1b4fe1d2c556428319fa088c251b674e/qiskit_ibm_runtime-0.52.1-py3-none-any.whl"
+        },
+        {
+          "name": "qiskit-mitigation",
+          "version": "0.1.1",
+          "url": "https://files.pythonhosted.org/packages/5c/92/70f86bedb10f6dbb00e1f018b1b10538a7614bfd5830bc585a57cddca7f4/qiskit_mitigation-0.1.1-py3-none-any.whl"
+        },
+        {
+          "name": "qiskit-qasm3-import",
+          "version": "0.6.0",
+          "url": "https://files.pythonhosted.org/packages/3e/7e/b8bbfbf1acfe0b40872727ef4741b54794beb65da34c4c327dc31a73d35d/qiskit_qasm3_import-0.6.0-py3-none-any.whl"
+        },
+        {
+          "name": "requests-ntlm",
+          "version": "1.3.0",
+          "url": "https://files.pythonhosted.org/packages/9e/5d/836b97537a390cf811b0488490c389c5a614f0a93acb23f347bd37a2d914/requests_ntlm-1.3.0-py3-none-any.whl"
+        },
+        {
+          "name": "samplomatic",
+          "version": "0.21.0",
+          "url": "https://files.pythonhosted.org/packages/dc/68/387b0f4ac6aae4d0154da1c28bc5834a79b7b1d69f8971a89af690f3bafb/samplomatic-0.21.0-py3-none-any.whl"
+        },
+        {
+          "name": "typing-inspection",
+          "version": "0.4.5",
+          "url": "https://files.pythonhosted.org/packages/de/0c/ea2544850a7c135e15033a5c7a8e7211136184b7ae63e2239d557c2b3019/typing_inspection-0.4.5-py3-none-any.whl"
+        }
+      ],
+      "pyodide": [
+        "annotated-types",
+        "certifi",
+        "cffi",
+        "charset-normalizer",
+        "cryptography",
+        "idna",
+        "orjson",
+        "pycparser",
+        "requests",
+        "urllib3"
+      ]
+    },
+    "qisdebug": {
+      "pypi": [
+        {
+          "name": "pydantic",
+          "version": "2.14.4",
+          "url": "https://files.pythonhosted.org/packages/8a/8c/824a686c4ba815ddb0722f9e66272088bccd4e1ae1d2f7015375e4a4fc7f/pydantic-2.14.4-py3-none-any.whl"
+        },
+        {
+          "name": "pydantic-core",
+          "version": "2.50.5",
+          "url": "https://files.pythonhosted.org/packages/83/47/375ab34f3907a0f40cebe2c3cea3e2c25dcf58e0f591991b85604b7258fc/pydantic_core-2.50.5-cp314-cp314-pyemscripten_2026_0_wasm32.whl"
+        },
+        {
+          "name": "qisdebug",
+          "version": "1.4.0",
+          "url": "https://files.pythonhosted.org/packages/6f/2c/fc711294f3b2edb280546162c8998c90c5031854b3e4a4bb75f0c8faf89b/qisdebug-1.4.0-py3-none-any.whl"
+        },
+        {
+          "name": "typing-inspection",
+          "version": "0.4.5",
+          "url": "https://files.pythonhosted.org/packages/de/0c/ea2544850a7c135e15033a5c7a8e7211136184b7ae63e2239d557c2b3019/typing_inspection-0.4.5-py3-none-any.whl"
+        }
+      ],
+      "pyodide": [
+        "annotated-types",
+        "pygments",
+        "rich"
+      ]
+    },
+    "black": {
+      "pypi": [
+        {
+          "name": "black",
+          "version": "26.10.1",
+          "url": "https://files.pythonhosted.org/packages/b1/28/9dd29175c1db777e6189e2a0bb5f37101adf19c3e509b236c8920f778d0b/black-26.10.1-py3-none-any.whl"
+        },
+        {
+          "name": "mypy-extensions",
+          "version": "1.2.0",
+          "url": "https://files.pythonhosted.org/packages/b5/99/7b1adac7e97ce7bbda34792dc6e9b2f5cc5cffd1875883f78a818b2a2687/mypy_extensions-1.2.0-py3-none-any.whl"
+        },
+        {
+          "name": "pathspec",
+          "version": "1.1.1",
+          "url": "https://files.pythonhosted.org/packages/f1/d9/7fb5aa316bc299258e68c73ba3bddbc499654a07f151cba08f6153988714/pathspec-1.1.1-py3-none-any.whl"
+        },
+        {
+          "name": "pytokens",
+          "version": "0.4.1",
+          "url": "https://files.pythonhosted.org/packages/c6/78/397db326746f0a342855b81216ae1f0a32965deccfd7c830a2dbc66d2483/pytokens-0.4.1-py3-none-any.whl"
+        }
+      ],
+      "pyodide": [
+        "click",
+        "platformdirs"
+      ]
+    },
+    "icecream": {
+      "pypi": [
+        {
+          "name": "colorama",
+          "version": "0.4.6",
+          "url": "https://files.pythonhosted.org/packages/d1/d6/3965ed04c63042e047cb6a3e6ed1a63a35087b6a609aa3a15ed8ac56c221/colorama-0.4.6-py2.py3-none-any.whl"
+        },
+        {
+          "name": "icecream",
+          "version": "2.3.0",
+          "url": "https://files.pythonhosted.org/packages/4a/7c/7e7b329faf709198c80fd0c37bd6ae7a8468a40cc0856d04143bcacb2591/icecream-2.3.0-py3-none-any.whl"
+        }
+      ],
+      "pyodide": [
+        "asttokens",
+        "executing",
+        "pygments"
+      ]
+    }
+  }
+}

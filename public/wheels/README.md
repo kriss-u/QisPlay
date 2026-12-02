@@ -11,6 +11,9 @@ startup makes no request to PyPI. They are committed because Cloudflare Pages ca
   package once the older one is installed.
 - **python-dateutil** comes from the Pyodide distribution (a matplotlib dependency).
 
+`optional-lock.json` is different: it lists the exact PyPI wheels (by URL, not committed
+here) that each optional package installs, written by `npm run lock:packages`.
+
 `requirements.txt` states the same pins in pip's syntax (`qiskit==2.6.2`, ...). It is how QisPlay
 declares its Qiskit dependency to tools that read the repository, such as the Qiskit Ecosystem's
 checks, and is not used to install anything. `build-wasm/build.sh` rewrites it with the manifest.

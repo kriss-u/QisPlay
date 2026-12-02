@@ -11,6 +11,18 @@ import { registerSaveWorker } from "./workspace/backgroundSave";
 
 registerSaveWorker();
 
+/** Fades out the loading splash in index.html once the app has painted. */
+function hideSplash() {
+  const splash = document.getElementById("splash");
+  if (!splash) return;
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => {
+      splash.classList.add("qp-leave");
+      setTimeout(() => splash.remove(), 500);
+    }),
+  );
+}
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <ChakraProvider value={system}>
@@ -25,3 +37,4 @@ createRoot(document.getElementById("root")!).render(
     </ChakraProvider>
   </StrictMode>,
 );
+hideSplash();

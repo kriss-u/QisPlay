@@ -13,7 +13,8 @@ Optional packages
 =================
 
 The **Packages** panel adds more. What you add is remembered by the browser and loads
-in the background each time QisPlay starts.
+in the background each time QisPlay starts. qiskit-ibm-runtime is added for you on
+your first visit; remove it there if you don't need it.
 
 .. list-table::
    :header-rows: 1

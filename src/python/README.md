@@ -21,12 +21,19 @@ wrapped by the `usePython` hook. Python-side sources run inside the worker.
   with "Couldn't load <what>: <cause>", and a wheel that can't be fetched is
   named with its HTTP status (`localWheels()` throws on an unreadable or empty
   manifest instead of starting Python without Qiskit); writes `bootstrap.py` to
-  `/opt/qisplay/_runner.py`, dispatches messages.
+  `/opt/qisplay/_runner.py` and `figures.py` to `/opt/qisplay/_figures.py`,
+  dispatches messages. After "ready", `warmUp()` imports matplotlib and Qiskit one
+  module per task (`_warm_up`), after any package install.
 - `bootstrap.py`: runner (`_run`, `_console`, `_complete`, `_format`,
   `_is_complete`, project sync, changed-file detection, figure capture,
   traceback cleanup, `QiskitRuntimeService` patch).
+- `figures.py`: matplotlib backend (`MPLBACKEND=module://_figures`): draws with Agg,
+  and `show()` sends the figures. The runner doesn't import matplotlib itself.
 - `webview.py`: pywebview stand-in (`create_window`, `start`, `_call`,
   `_close`).
+- `packageSpecs.ts`: `PYODIDE_PACKAGES`, `OPTIONAL` (how each optional package
+  installs), and the `Locked` / `OptionalLock` types of
+  `public/wheels/optional-lock.json`. Also read by `scripts/`, so it has no imports.
 - `optionalPackages.ts`: `OptionalPackage`, `OPTIONAL_PACKAGES`, `BLACK`.
 - `environment.ts`: `ENVIRONMENT_FILES`, `EnvironmentFile`, `requirementsTxt()`,
   `environmentYaml()`.

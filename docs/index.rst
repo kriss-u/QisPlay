@@ -56,7 +56,8 @@ What's included
   autocompletion with auto-imports.
 - **A console** with a persistent namespace, plus a **Figures** tab for plots.
 - **Projects** with folders, ``.zip`` export and import, and starter templates.
-- **Optional packages** you can add: qiskit-algorithms, qiskit-ibm-runtime,
+- **qiskit-ibm-runtime** added from the start, and **optional packages** you can
+  add: qiskit-algorithms,
   qiskit-qasm3-import, QisDebug, pandas, sympy, Black and icecream.
 
 QisPlay is open source under the MIT License:
