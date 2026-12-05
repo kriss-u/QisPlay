@@ -294,11 +294,10 @@ async function install(all: string[]) {
   const fromPyodide = names.filter((n) => spec(n)?.pyodide);
   const fromPypi = names.filter((n) => !fromPyodide.includes(n));
   const req = (n: string) => spec(n)?.pin ?? n;
-  const withDeps = [
-    ...fromPypi.filter((n) => !spec(n)?.nodeps).map(req),
+  const requirements = [
+    ...fromPypi.map(req),
     ...names.flatMap((n) => spec(n)?.pypi ?? []),
   ];
-  const noDeps = fromPypi.filter((n) => spec(n)?.nodeps).map(req);
   const constraints = names.flatMap((n) => spec(n)?.constraints ?? []);
   const runtime = [
     ...fromPyodide,
@@ -309,21 +308,13 @@ async function install(all: string[]) {
   try {
     if (lockedNames.length) await installLocked(lockedNames.map((n) => locked[n]));
     if (runtime.length) await py!.loadPackage(runtime, quiet);
-    if (fromPypi.length) {
+    if (requirements.length) {
       const micropip = py!.pyimport("micropip");
       try {
-        if (withDeps.length) {
-          await micropip.install.callKwargs(withDeps, {
-            verbose: false,
-            constraints,
-          });
-        }
-        if (noDeps.length) {
-          await micropip.install.callKwargs(noDeps, {
-            deps: false,
-            verbose: false,
-          });
-        }
+        await micropip.install.callKwargs(requirements, {
+          verbose: false,
+          constraints,
+        });
       } finally {
         micropip.destroy();
       }
@@ -336,7 +327,6 @@ async function install(all: string[]) {
   if (failed.length) throw new Error(`not available: ${failed.join(", ")}`);
   all.forEach((n) => installed.add(n));
   if (all.includes("qiskit-ibm-runtime")) runner?._patch_ibm_runtime();
-  if (all.includes("qisdebug")) runner?._patch_qisdebug();
   runner?._invalidate_index(); // so auto-import offers their names
   post({ type: "installed", packages: found as Record<string, string> });
 }

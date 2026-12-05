@@ -70,11 +70,9 @@ async function install(py, names, pins = []) {
   await py.loadPackage(names.flatMap((n) => spec(n)?.needs ?? []), { messageCallback: () => {} });
   const micropip = py.pyimport("micropip");
   try {
-    const withDeps = [...names.filter((n) => !spec(n)?.nodeps).map(req), ...names.flatMap((n) => spec(n)?.pypi ?? [])];
-    const noDeps = names.filter((n) => spec(n)?.nodeps).map(req);
+    const requirements = [...names.map(req), ...names.flatMap((n) => spec(n)?.pypi ?? [])];
     const constraints = [...names.flatMap((n) => spec(n)?.constraints ?? []), ...pins];
-    if (withDeps.length) await micropip.install.callKwargs(withDeps, { constraints });
-    if (noDeps.length) await micropip.install.callKwargs(noDeps, { deps: false });
+    await micropip.install.callKwargs(requirements, { constraints });
   } finally {
     micropip.destroy();
   }

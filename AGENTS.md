@@ -129,23 +129,17 @@ versions as they ship.
   running script. `url=` pages on disk are inlined (ES modules become blob URLs
   behind an import map). qisdebug's `start(view="gui")` window opens through
   this.
-- **qisdebug:** pinned (`pin` in `OPTIONAL`) because `_patch_qisdebug` in
-  bootstrap.py appends patches to its modules: analysis and the window run
-  in-process (it would spawn processes). (qisdebug itself runs its simulations
-  inline when no thread can start.) Its window's copy buttons fall back to the
-  page's clipboard API, which the dialog's iframe allows with
-  `allow="clipboard-write"`. `_script_ended` ends a recording when a script
-  finishes, like its atexit hook. A console line `qisdebug <args>` (or
-  `!qisdebug …`) runs its CLI (`_console_command`); `run`'s child process
-  becomes an in-process `_startup._main`, and `os.environ` is restored after
-  each command (`--baseline` sets a variable). The header's Debug menu and the
-  palette's `QisDebug: …` commands come from `DEBUG_ACTIONS`
-  (`src/python/qisdebugActions.ts`) and just submit those lines. **Upgrading
-  it:** bump the `pin` and run `npm run lock:packages`, then diff the old and new wheels for the functions the
-  patches wrap (`session.stop`, `viewer.open_view`/`rerun_refusal`,
-  `cli.main.startup_hook_fires`/`_run_script`, `_startup._main`). Then run a
-  script with `qisdebug.start(view="gui")` and every Debug menu action in the
-  browser.
+- **qisdebug:** the `pin` in `OPTIONAL` selects its `wasm` extra. QisDebug
+  detects the runtime and handles analysis, CLI execution, window launch and
+  reruns in-process. QisPlay supplies the `webview` module. The dialog allows
+  `clipboard-write` for the window's page-side copy buttons.
+  `_script_ended` calls `qisdebug.end(error=error)` to finish an active
+  recording when the script finishes in the persistent worker.
+  `_console_command` parses `qisdebug <args>` and `!qisdebug …` for
+  `qisdebug.cli.main.main`. The Debug menu and palette commands use
+  `DEBUG_ACTIONS` (`src/python/qisdebugActions.ts`) to submit those lines.
+  To upgrade, bump the pin, run `npm run lock:packages`, then check
+  `qisdebug.start(view="gui")` and each Debug menu action in the browser.
 - **Workspace:** `src/workspace/`
   - **`db.ts`:** Dexie DB `py-wasm`. Its schema is v2; v2 deleted the old `runs`
     table, so never reuse that name.

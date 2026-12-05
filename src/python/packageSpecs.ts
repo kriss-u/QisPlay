@@ -22,8 +22,7 @@ export const PYODIDE_PACKAGES = [
  *
  * `pyodide`: ships with the runtime. `needs`: runtime packages to load first,
  * quietly; list any that its PyPI install would otherwise pull from Pyodide.
- * `nodeps`: install from PyPI without its declared dependencies. `pypi`:
- * requirements to install from PyPI (with their dependencies) alongside it.
+ * `pypi`: requirements to install from PyPI alongside it.
  * `pin`: the requirement to install it by, when it must be one version.
  * `constraints`: version limits for its dependencies (micropip's constraints).
  */
@@ -32,7 +31,6 @@ export type Optional = {
   uses: RegExp;
   pyodide?: boolean;
   needs?: string[];
-  nodeps?: boolean;
   pypi?: string[];
   pin?: string;
   constraints?: string[];
@@ -57,19 +55,15 @@ export const OPTIONAL: Optional[] = [
     // here (ibm-platform-services 0.77.2+) are held back until Pyodide ships 3.
     constraints: ["ibm-cloud-sdk-core<3.28.1", "ibm-platform-services<0.77.2"],
   },
-  // qisdebug.start() / end() record a run and print its findings; with
-  // view="gui" its window opens in a dialog (pygments colours its source pane).
-  // It would analyse and show runs in child processes, so _patch_qisdebug in
-  // bootstrap.py does both here. That patches its internals, hence the pin.
-  // The terminal view (textual) can't run here. pydantic comes from PyPI:
-  // qiskit-ibm-runtime rejects Pyodide's 2.12.
+  // QisDebug's wasm extra supplies the embedded viewer's Python dependencies.
+  // Our webview shim provides the window. Use the same PyPI pydantic as
+  // qiskit-ibm-runtime, which rejects the version bundled with Pyodide.
   {
     name: "qisdebug",
     uses: /\bqisdebug\b/,
     needs: ["rich", "pygments", "annotated-types"],
-    nodeps: true,
     pypi: ["pydantic>=2.13"],
-    pin: "qisdebug==1.4.0",
+    pin: "qisdebug[wasm]==1.6.0",
   },
   // The formatter, not something project code imports.
   { name: "black", uses: /(?!)/ },

@@ -8,6 +8,8 @@ latest release. These notes list the changes users see.
 December 2026
 =============
 
+- **QisDebug 1.6.0** adds side-by-side circuit comparisons and marks
+  measurements in the source pane.
 - **Faster start**: Python is ready to run about 2.5 seconds sooner, and the first
   run no longer waits for Qiskit to import.
 - **qiskit-ibm-runtime** is added for new visitors from the start.

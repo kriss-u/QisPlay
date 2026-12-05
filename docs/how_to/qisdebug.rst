@@ -43,10 +43,14 @@ type it yourself next time. The same actions are in the command palette, named
    * - List runs
      - ``qisdebug runs``
 
+In the window, use the compare button in the circuit pane to inspect two
+recorded circuits side by side. The source pane marks measurement instructions,
+so you can see where they occur in your code.
+
 From the console
 ================
 
-Any ``qisdebug`` command line works in the console, for example
+You can type ``qisdebug`` commands in the console, for example
 ``qisdebug run --gui main.py`` or ``qisdebug runs``. A ``!`` in front
 (``!qisdebug runs``) works too, as in Jupyter. A bare ``qisdebug`` on its own is
 Python and shows the module; type ``!qisdebug`` for the command's help.

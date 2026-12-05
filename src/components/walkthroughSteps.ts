@@ -126,13 +126,13 @@ export const STEPS: Step[] = [
   },
   {
     id: "qisdebug",
-    since: 7,
+    since: 8,
     title: "Debug circuits with QisDebug",
     icon: LuBug,
     description:
       'Add qisdebug in Packages and a Debug menu appears here. It runs your file through QisDebug, which prints what looks wrong, such as a compose() result you never used, with the line that caused it, and opens its window. It can also save a run as a baseline and compare later runs with it. Each item types its qisdebug command into the console, so you can run them there too, or call qisdebug.start(view="gui") in your code.',
     news:
-      "QisDebug reports findings, such as a compose() result you never used, with the line that caused it. Add it in Packages for a Debug menu next to Run: debug in its window, save a baseline and compare with it. The console takes its commands too, such as qisdebug run main.py.",
+      "The QisDebug window can compare two recorded circuits side by side and marks measurements in the source pane. Add qisdebug in Packages, then choose Debug in window from the Debug menu.",
     placement: "bottom-start",
     fallback: "run",
   },
