@@ -8,6 +8,10 @@ latest release. These notes list the changes users see.
 December 2026
 =============
 
+- **QisDebug 1.7.0** finds more mistakes: classical bits nothing measures into,
+  measurements left in a circuit passed to an Estimator, noise on gates that never
+  run, ``ctrl_state`` read the wrong way, counts keys no outcome can have, lost
+  Pauli phases and your own gates named like standard ones.
 - **QisDebug 1.6.0** adds side-by-side circuit comparisons and marks
   measurements in the source pane.
 - **Faster start**: Python is ready to run about 2.5 seconds sooner, and the first
