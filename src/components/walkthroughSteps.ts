@@ -36,7 +36,8 @@ import { FORMAT_KEYS, formatKeys, PALETTE_KEYS } from "../app/shortcuts";
  * what changed instead of describing the whole feature again.
  *
  * `fallback` is the data-tour id to point at when the step's own target is
- * hidden, e.g. the menu or button that holds it on a phone.
+ * hidden, e.g. the menu or button that holds it on a phone. A list is tried
+ * in order, for steps whose target hides for more than one reason.
  */
 export interface Step {
   id: string;
@@ -46,7 +47,7 @@ export interface Step {
   news?: string;
   icon: IconType;
   placement?: Placement;
-  fallback?: string;
+  fallback?: string | string[];
 }
 
 const REDO_KEYS = { mac: "Mod+Shift+z", other: "Ctrl+y" };
@@ -134,7 +135,7 @@ export const STEPS: Step[] = [
     news:
       "QisDebug now finds more mistakes, such as a circuit sampled without measuring its classical bits, measurements left in an Estimator circuit, or noise on gates that never run. Add qisdebug in Packages, then choose Debug in window from the Debug menu.",
     placement: "bottom-start",
-    fallback: "run",
+    fallback: ["more", "run"],
   },
   {
     id: "status",
@@ -197,7 +198,7 @@ export const STEPS: Step[] = [
     title: "More",
     icon: LuEllipsisVertical,
     description:
-      "Format document, packages, theme, settings and keyboard shortcuts are in this menu.",
+      "QisDebug, format document, packages, theme, settings and keyboard shortcuts are in this menu.",
     placement: "bottom-end",
   },
 ];

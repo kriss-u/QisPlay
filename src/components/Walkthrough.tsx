@@ -61,8 +61,8 @@ function stepCard(s: Step, fresh: boolean): Card | null {
   if (!s.placement) return card;
   if (visible(target(s.id))) return { ...card, target: s.id };
   // Fallbacks are small header buttons with no room beside them on a phone.
-  if (s.fallback && visible(target(s.fallback)))
-    return { ...card, target: s.fallback, moved: true, placement: "bottom" };
+  const fallback = [s.fallback ?? []].flat().find((id) => visible(target(id)));
+  if (fallback) return { ...card, target: fallback, moved: true, placement: "bottom" };
   return null;
 }
 

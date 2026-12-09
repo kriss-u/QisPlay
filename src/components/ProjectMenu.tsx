@@ -83,7 +83,7 @@ export function ProjectMenu({ ws, onTemplates }: { ws: Workspace; onTemplates():
   return (
     <Menu.Root onSelect={({ value }) => void onSelect(value)} positioning={{ placement: "bottom-start" }}>
       <Menu.Trigger asChild>
-        <Button size="sm" variant="outline" maxW={{ base: "30vw", md: "260px" }} minW="0" aria-label="Switch project" data-tour="project">
+        <Button size="sm" variant="outline" maxW={{ base: "30vw", md: "180px", lg: "260px" }} minW={{ base: "3rem", md: "4.5rem" }} flexShrink={1} aria-label="Switch project" data-tour="project">
           <Text truncate>{current?.name ?? "Loading…"}</Text>
           <LuChevronDown />
         </Button>

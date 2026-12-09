@@ -637,7 +637,7 @@ export default function App() {
 
   return (
     <Flex direction="column" h="100dvh" bg="bg" color="fg">
-      <Flex as="header" align="center" gap={{ base: "1.5", md: "3" }} px={{ base: "2", md: "3" }} py="2" borderBottomWidth="1px" bg="bg.titlebar">
+      <Flex as="header" align="center" gap={{ base: "1.5", md: "2", lg: "3" }} px={{ base: "2", md: "3" }} py="2" borderBottomWidth="1px" bg="bg.titlebar">
         {compact && (
           <IconButton size="sm" variant="ghost" aria-label="Show files" title="Files" data-tour="files" onClick={() => setDrawerOpen(true)}>
             <LuMenu />
@@ -645,7 +645,7 @@ export default function App() {
         )}
         <HStack gap="2" flexShrink={0}>
           <Logo size={26} />
-          <Text fontWeight="bold" fontSize="lg" letterSpacing="tight" hideBelow="md">
+          <Text fontWeight="bold" fontSize="lg" letterSpacing="tight" hideBelow="lg">
             {APP_NAME}
           </Text>
         </HStack>
@@ -660,7 +660,10 @@ export default function App() {
           title="Download project as .zip"
           aria-label="Download project as .zip"
         >
-          <LuDownload /> Download .zip
+          <LuDownload />
+          <Box as="span" hideBelow="xl">
+            Download .zip
+          </Box>
         </Button>
         {ws.project && templateUpdate && templates.catalog && (
           <TemplateUpdateNotice
@@ -681,7 +684,7 @@ export default function App() {
           >
             {stacked && busy ? <Spinner size="xs" /> : <LuPlay />} Run
             {entry && (
-              <Box as="span" hideBelow="md">
+              <Box as="span" hideBelow="xl">
                 {entry.split("/").pop()}
               </Box>
             )}
@@ -696,11 +699,11 @@ export default function App() {
             aria-label="Stop"
           >
             <LuSquare />
-            <Box as="span" hideBelow="md">
+            <Box as="span" hideBelow="xl">
               Stop
             </Box>
           </Button>
-          {canDebug && (
+          {canDebug && !stacked && (
             <Menu.Root
               positioning={{ placement: "bottom-start" }}
               onSelect={({ value }) => {
@@ -718,7 +721,7 @@ export default function App() {
                   data-tour="qisdebug"
                 >
                   <LuBug />
-                  <Box as="span" hideBelow="md">
+                  <Box as="span" hideBelow="xl">
                     Debug
                   </Box>
                   <LuChevronDown />
@@ -772,6 +775,10 @@ export default function App() {
             else if (value === "format") void formatActive();
             else if (value === "walkthrough") walkthrough.current?.start();
             else if (value === "download") void exportProject(ws);
+            else {
+              const action = DEBUG_ACTIONS.find((a) => a.id === value);
+              if (action) void runDebug(action);
+            }
           }}
         >
           <Menu.Trigger asChild>
@@ -803,6 +810,23 @@ export default function App() {
                   </Menu.RadioItemGroup>
                 </Menu.ItemGroup>
                 <Menu.Separator />
+                {canDebug && (
+                  <>
+                    <Menu.ItemGroup>
+                      <Menu.ItemGroupLabel>Debug with QisDebug</Menu.ItemGroupLabel>
+                      {DEBUG_ACTIONS.map((action) => (
+                        <Menu.Item
+                          key={action.id}
+                          value={action.id}
+                          disabled={py.state !== "ready" || !debugInstalled || (action.needsEntry && !entry)}
+                        >
+                          <action.icon /> {action.title}
+                        </Menu.Item>
+                      ))}
+                    </Menu.ItemGroup>
+                    <Menu.Separator />
+                  </>
+                )}
                 {canFormat && (
                   <Menu.Item value="format" disabled={!entry || py.state === "loading"}>
                     <LuWandSparkles /> Format document
@@ -831,7 +855,7 @@ export default function App() {
         <HStack ms="auto" gap="1" hideBelow="md">
           {(py.state === "loading" || py.state === "running") && <Spinner size="xs" me="1" />}
           {py.state === "loading" && (
-            <Text fontSize="sm" color="fg.muted" maxW="320px" truncate me="2">
+            <Text fontSize="sm" color="fg.muted" maxW={{ base: "80px", lg: "200px", xl: "320px" }} truncate me="2">
               {py.status}
             </Text>
           )}
@@ -839,7 +863,7 @@ export default function App() {
             <Popover.Trigger asChild>
               <Button size="xs" variant="ghost" disabled={py.state === "loading"} aria-label="Packages" data-tour="packages">
                 <LuPackage />
-                <Box as="span" hideBelow="md">
+                <Box as="span" hideBelow="xl">
                   Packages
                 </Box>
               </Button>

@@ -20,7 +20,8 @@ When the script finishes, QisDebug prints its findings and opens its window.
 The Debug menu
 ==============
 
-With QisDebug added, a **Debug** menu appears next to Run. Each item types a
+With QisDebug added, a **Debug** menu appears next to Run (on a phone, its items
+are in the ⋮ menu). Each item types a
 ``qisdebug`` command into the console for the open file, so you can see what ran and
 type it yourself next time. The same actions are in the command palette, named
 **QisDebug: …**.
