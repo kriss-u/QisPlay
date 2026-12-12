@@ -11,6 +11,7 @@ December 2026
 - **QisDebug 1.7.1**: the QisDebug window fits phones and tablets.
 - **Phones and tablets**: the top bar fits the screen again. On phones the QisDebug
   actions are in the ⋮ menu, and narrower screens show icons without labels.
+  Notifications use the full width of a phone screen instead of a thin column.
 - **QisDebug 1.7.0** finds more mistakes: classical bits nothing measures into,
   measurements left in a circuit passed to an Estimator, noise on gates that never
   run, ``ctrl_state`` read the wrong way, counts keys no outcome can have, lost

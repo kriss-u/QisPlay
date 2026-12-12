@@ -17,7 +17,12 @@ export function Toaster() {
     <Portal>
       <ChakraToaster toaster={toaster}>
         {(toast) => (
-          <Toast.Root width={{ md: "sm" }}>
+          <Toast.Root
+            width={{
+              base: "calc(100vw - var(--viewport-offset-left) - var(--viewport-offset-right))",
+              md: "sm",
+            }}
+          >
             <Toast.Indicator />
             <Stack gap="1" flex="1" maxWidth="100%">
               <Toast.Title>{toast.title}</Toast.Title>
