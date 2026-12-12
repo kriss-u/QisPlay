@@ -141,8 +141,8 @@
         },
         {
           "name": "qisdebug",
-          "version": "1.7.0",
-          "url": "https://files.pythonhosted.org/packages/6b/4d/9d348eb6e14ff27d31a2842265e441bedaf98d3f7f7eb4871cddc2427143/qisdebug-1.7.0-py3-none-any.whl"
+          "version": "1.7.1",
+          "url": "https://files.pythonhosted.org/packages/c2/e5/8207007c1974219eef71491563c0ef26f4dabeaa5af36e74531ae41fd0e1/qisdebug-1.7.1-py3-none-any.whl"
         },
         {
           "name": "typing-inspection",

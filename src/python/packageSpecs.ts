@@ -63,7 +63,7 @@ export const OPTIONAL: Optional[] = [
     uses: /\bqisdebug\b/,
     needs: ["rich", "pygments", "annotated-types"],
     pypi: ["pydantic>=2.13"],
-    pin: "qisdebug[wasm]==1.7.0",
+    pin: "qisdebug[wasm]==1.7.1",
   },
   // The formatter, not something project code imports.
   { name: "black", uses: /(?!)/ },

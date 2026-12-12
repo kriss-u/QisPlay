@@ -8,6 +8,7 @@ latest release. These notes list the changes users see.
 December 2026
 =============
 
+- **QisDebug 1.7.1**: the QisDebug window fits phones and tablets.
 - **Phones and tablets**: the top bar fits the screen again. On phones the QisDebug
   actions are in the ⋮ menu, and narrower screens show icons without labels.
 - **QisDebug 1.7.0** finds more mistakes: classical bits nothing measures into,
