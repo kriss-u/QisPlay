@@ -5,7 +5,7 @@
     "rustworkx-0.18.1-cp310-abi3-pyemscripten_2026_0_wasm32.whl",
     "stevedore-5.10.0-py3-none-any.whl",
     "typing_extensions-4.16.0-py3-none-any.whl",
-    "qiskit-2.6.2-cp310-abi3-pyemscripten_2026_0_wasm32.whl",
+    "qiskit-2.6.3-cp310-abi3-pyemscripten_2026_0_wasm32.whl",
     "qiskit_aer-0.18.4-cp314-cp314-pyemscripten_2026_0_wasm32.whl"
   ],
   "sha256": {
@@ -14,7 +14,7 @@
     "rustworkx-0.18.1-cp310-abi3-pyemscripten_2026_0_wasm32.whl": "67dcdfcc3dfc8262f7627d2b3ae85ac74de1b1dcababf637a1116444c4adb621",
     "stevedore-5.10.0-py3-none-any.whl": "47c48dc09e75933106c1bba0a7690eef3b5acecdb807df6d47cc40b2532fa927",
     "typing_extensions-4.16.0-py3-none-any.whl": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8",
-    "qiskit-2.6.2-cp310-abi3-pyemscripten_2026_0_wasm32.whl": "87d84c7948c1cc64fa77e929e1ad6be205ff1b442f46f9b516d19977858a7d0f",
+    "qiskit-2.6.3-cp310-abi3-pyemscripten_2026_0_wasm32.whl": "88a5760ba76d721ccdbe90642f9eb3ce0b99757e6ecdb9d6520638b71eaf9fcf",
     "qiskit_aer-0.18.4-cp314-cp314-pyemscripten_2026_0_wasm32.whl": "7d4a133e10f4cbf24f02d3cd4a1057581df22de391385ab163f99b608ee93e00"
   }
 }

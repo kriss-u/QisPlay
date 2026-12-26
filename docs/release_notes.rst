@@ -8,6 +8,11 @@ latest release. These notes list the changes users see.
 December 2026
 =============
 
+- **Qiskit 2.6.3**, a bug-fix release.
+- **QisDebug 1.8.1** also checks Estimator values, conditions on classical bits
+  nothing has written yet, circuits saved as QPY or OpenQASM 3, and circuits you
+  transpile but never run. Parameter sweeps that bind values after transpiling are
+  checked too.
 - **QisDebug 1.7.1**: the QisDebug window fits phones and tablets.
 - **Phones and tablets**: the top bar fits the screen again. On phones the QisDebug
   actions are in the ⋮ menu, and narrower screens show icons without labels.

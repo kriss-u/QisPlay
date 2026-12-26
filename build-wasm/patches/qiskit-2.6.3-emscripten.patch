@@ -1,4 +1,4 @@
-Build qiskit 2.6.2 for WebAssembly (Pyodide 314, wasm32-unknown-emscripten).
+Build qiskit 2.6.3 for WebAssembly (Pyodide 314, wasm32-unknown-emscripten).
 
 - crossterm (terminal size for the text drawer) pulls in mio, which has no wasm
   backend: make it a non-emscripten dependency and assume 80 columns.

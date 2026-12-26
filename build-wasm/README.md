@@ -18,7 +18,7 @@ Gitignored work directories (not documented here): `dist/`, `sdists/`, `src/`,
 
 - `build.sh`: the only source file. Run as `npm run build:wasm` (from the repo
   root) or directly. It is re-runnable and `cd`s to its own folder. Pinned
-  variables at the top: `PYODIDE_VERSION=314.0.8`, `QISKIT_VERSION=2.6.2`,
+  variables at the top: `PYODIDE_VERSION=314.0.8`, `QISKIT_VERSION=2.6.3`,
   `AER_VERSION=0.18.4`, `OPENBLAS_ZIP` / `OPENBLAS_SHA256`. Host requirements:
   Python 3.14, rustup, cmake, git, curl.
   - Helper functions: `sdist name version` (download and cache an sdist) and
@@ -29,7 +29,7 @@ Gitignored work directories (not documented here): `dist/`, `sdists/`, `src/`,
     under `deps/`), then install into `../public/wheels/`.
 - `patches/` (data only, no source files; the source of truth for every upstream
   change):
-  - `patches/qiskit-2.6.2-emscripten.patch`: touches `Cargo.lock`, `Cargo.toml`,
+  - `patches/qiskit-2.6.3-emscripten.patch`: touches `Cargo.lock`, `Cargo.toml`,
     `crates/circuit/Cargo.toml`, `crates/circuit/src/circuit_drawer.rs`,
     `qiskit/primitives/primitive_job.py`, `qiskit/utils/parallel.py`.
   - `patches/qiskit-aer-0.18.4-emscripten.patch`: touches `CMakeLists.txt`,

@@ -4,7 +4,7 @@
 dill==0.4.1
 pylatexenc==2.11
 qiskit-aer==0.18.4
-qiskit==2.6.2
+qiskit==2.6.3
 rustworkx==0.18.1
 stevedore==5.10.0
 typing-extensions==4.16.0

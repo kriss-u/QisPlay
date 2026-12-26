@@ -53,7 +53,14 @@ export const OPTIONAL: Optional[] = [
     // ibm-cloud-sdk-core 3.28.1+ needs python-dateutil 3, but matplotlib has
     // already loaded Pyodide's 2.9, which micropip can't replace. Its users
     // here (ibm-platform-services 0.77.2+) are held back until Pyodide ships 3.
-    constraints: ["ibm-cloud-sdk-core<3.28.1", "ibm-platform-services<0.77.2"],
+    // samplomatic 0.22+ needs meteorjson, a compiled package with no wheel for
+    // Pyodide, and qiskit-ibm-runtime 0.53+ needs that samplomatic.
+    constraints: [
+      "ibm-cloud-sdk-core<3.28.1",
+      "ibm-platform-services<0.77.2",
+      "samplomatic<0.22",
+      "qiskit-ibm-runtime<0.53",
+    ],
   },
   // QisDebug's wasm extra supplies the embedded viewer's Python dependencies.
   // Our webview shim provides the window. Use the same PyPI pydantic as
@@ -63,7 +70,7 @@ export const OPTIONAL: Optional[] = [
     uses: /\bqisdebug\b/,
     needs: ["rich", "pygments", "annotated-types"],
     pypi: ["pydantic>=2.13"],
-    pin: "qisdebug[wasm]==1.7.1",
+    pin: "qisdebug[wasm]==1.8.1",
   },
   // The formatter, not something project code imports.
   { name: "black", uses: /(?!)/ },

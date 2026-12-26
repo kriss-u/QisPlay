@@ -60,8 +60,8 @@
         },
         {
           "name": "pybase64",
-          "version": "1.5.2",
-          "url": "https://files.pythonhosted.org/packages/f4/a5/99c5aef1c039a4831de60154ca787ba97cbcbc0d3de29f725864328332e9/pybase64-1.5.2-cp314-cp314-pyemscripten_2026_0_wasm32.whl"
+          "version": "1.5.4",
+          "url": "https://files.pythonhosted.org/packages/20/52/3ffb451c22a98a874f70b59d48991e384cb105ded36495e2c6c9b047746f/pybase64-1.5.4-cp314-cp314-pyemscripten_2026_0_wasm32.whl"
         },
         {
           "name": "pydantic",
@@ -141,8 +141,8 @@
         },
         {
           "name": "qisdebug",
-          "version": "1.7.1",
-          "url": "https://files.pythonhosted.org/packages/c2/e5/8207007c1974219eef71491563c0ef26f4dabeaa5af36e74531ae41fd0e1/qisdebug-1.7.1-py3-none-any.whl"
+          "version": "1.8.1",
+          "url": "https://files.pythonhosted.org/packages/1f/83/2d1a94374e4347234b10a54d6b6b00c984e9f3d8b306c4d2f73be807d968/qisdebug-1.8.1-py3-none-any.whl"
         },
         {
           "name": "typing-inspection",
@@ -193,8 +193,8 @@
         },
         {
           "name": "icecream",
-          "version": "2.3.0",
-          "url": "https://files.pythonhosted.org/packages/4a/7c/7e7b329faf709198c80fd0c37bd6ae7a8468a40cc0856d04143bcacb2591/icecream-2.3.0-py3-none-any.whl"
+          "version": "2.3.1",
+          "url": "https://files.pythonhosted.org/packages/51/d8/d6e754be815b782a769bc922e52e682b938199a4ebddda21a633193969da/icecream-2.3.1-py3-none-any.whl"
         }
       ],
       "pyodide": [
